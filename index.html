@@ -1177,7 +1177,7 @@ function usageToday(){
 function countUse(task,events){
  const u=usageToday(), feature=u.features[task]??={ai:0,search:0,local:0,hits:0,tokens:0};
  for(const key of ['ai','search','local','hits','tokens']){
-   const n=Number(events[key])||0;u[key]+=n;feature[key]+=n;
+   const n=Number(events[key])||0;u[key]=Math.max(0,u[key]+n);feature[key]=Math.max(0,feature[key]+n);
  }
  if(events.model)u.model=events.model;
  u.unsaved=false;memoryUse=u;u.unsaved=!putLocal(USE,u);
