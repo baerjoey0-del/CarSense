@@ -113,11 +113,12 @@ header{background:#0f172a;padding-top:calc(12px + env(safe-area-inset-top,0px))!
 /* Keep both rows on the same column tracks, even with a native iOS date picker. */
 #log-entry-form .log-pair{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
 }
-.log-pair > div{display:flex;flex-direction:column;min-width:0}
-.log-pair label{flex:1;line-height:1rem}
+@media(max-width:365px){#log-entry-form .log-pair{grid-template-columns:1fr}}
+.log-pair > div{min-width:0;align-self:end}
+.log-pair label{line-height:1rem;text-align:center}
 #log-entry-form :is(input,select), #log-current-odometer, .odometer-row > button{
   box-sizing:border-box;
   min-width:0;
@@ -125,17 +126,33 @@ header{background:#0f172a;padding-top:calc(12px + env(safe-area-inset-top,0px))!
   height:44px;
   margin-inline:0;
 }
-#log-entry-form .log-pair input{
+#log-entry-form .log-pair input, #log-date-display{
+  box-sizing:border-box;
   display:block;
   width:100%;
+  height:44px;
   margin:0;
-  padding:0 10px;
-  line-height:normal;
-  text-align:left;
+  padding:11px 4px;
+  border-width:1px;
+  border-radius:12px;
+  font-size:16px;
+  font-weight:600;
+  line-height:20px;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
 }
-#log-date{-webkit-appearance:none;appearance:none}
-#log-date::-webkit-date-and-time-value{margin:0;text-align:left}
-#log-date::-webkit-datetime-edit{padding:0}
+.log-pair input::placeholder{text-align:center}
+.log-pair input[type=number]{appearance:textfield}
+.log-pair input::-webkit-inner-spin-button,.log-pair input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* Keep the native picker interactive while aligning its visible date independently of iOS. */
+.log-date-slot{position:relative}
+#log-date-display{pointer-events:none;white-space:nowrap;overflow:hidden}
+#log-entry-form #log-date{position:absolute;inset:0;opacity:0;cursor:pointer}
+#log-date:focus + #log-date-display{outline:2px solid #0ea5e9}
+@media(pointer:fine){
+  #log-entry-form #log-date:focus{opacity:1}
+  #log-date:focus + #log-date-display{visibility:hidden}
+}
 .nav-btn{min-height:46px;min-width:0}.nav-btn span{font-size:clamp(8px,2.55vw,10px)}.nav-btn[aria-current]{background:var(--pale);color:var(--blue)}input,textarea,select{font-size:16px!important;min-width:0}button:focus-visible,a:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px}
 .cs,.csbtn{color:var(--ink);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .cs h2{font-size:23px;line-height:1.17;font-weight:800;letter-spacing:-.04em;margin-bottom:8px}.cs h3{font-size:16px;font-weight:750;line-height:1.3}.cs p{margin:6px 0;color:var(--mut)}.cs small{font-size:12px;color:var(--mut);display:block}.cs .tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--blue);margin:5px 0 9px}
@@ -571,15 +588,15 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
               <div class="log-pair">
                 <div>
                   <label for="log-date" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date Completed</label>
-                  <input id="log-date" type="date" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+                  <div class="log-date-slot">
+                    <input id="log-date" type="date" required oninput="syncLogDate()" onchange="syncLogDate()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+                    <span id="log-date-display" aria-hidden="true" class="border border-slate-200 bg-slate-50 text-slate-900"></span>
+                  </div>
                 </div>
                 <div>
                   <label for="log-mileage" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Mileage When Done</label>
                   <input id="log-mileage" type="number" inputmode="numeric" min="0" max="999999" required placeholder="e.g. 42500" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
                 </div>
-              </div>
-
-              <div class="log-pair">
                 <div>
                   <label for="log-interval-miles" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Interval (Miles)</label>
                   <input id="log-interval-miles" type="number" inputmode="numeric" min="500" max="200000" placeholder="e.g. 7500" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
@@ -1467,6 +1484,7 @@ function receiptOnly(pic){return pic.kind==='receipt'||/^(Receipt|Recibo)\s*·/i
           document.getElementById(id).replaceChildren();
         }
         document.getElementById("log-entry-form").reset();
+        syncLogDate();
         document.getElementById("log-oem-status").classList.add("hidden");
         document.getElementById("shop-issue-input").value = "";
         state.lastCodeResult = state.lastSymptomResult = null;
@@ -2885,6 +2903,15 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
     }
 
+    function syncLogDate() {
+      const value = document.getElementById("log-date").value;
+      document.getElementById("log-date-display").textContent = value
+        ? new Date(value + "T12:00:00").toLocaleDateString(es() ? "es-US" : "en-US", {
+            month: "short", day: "numeric", year: "numeric"
+          })
+        : T("Select date", "Elige fecha");
+    }
+
     function renderMaintenanceLogTab() {
       const key = getVehicleMaintKey();
       if (!key) return;
@@ -2920,6 +2947,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       if (dateInput && !dateInput.value) {
         dateInput.value = new Date().toISOString().split("T")[0];
       }
+      syncLogDate();
       if (mileInput && !mileInput.value && currentOdo > 0) {
         mileInput.value = currentOdo;
       }
@@ -3105,6 +3133,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       document.getElementById("log-interval-miles").value = intervalMiles || "";
       document.getElementById("log-interval-months").value = intervalMonths || "";
       document.getElementById("log-date").value = new Date().toISOString().split("T")[0];
+      syncLogDate();
       if (state.vehicle?.mileage) {
         document.getElementById("log-mileage").value = state.vehicle.mileage;
       }
