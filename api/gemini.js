@@ -44,6 +44,25 @@ function manualMatches(sources,prompt){
   const manuals=matches.filter(({uri,title})=>/manual|handbook/i.test(title+' '+uri));
   return manuals.length?manuals:matches;
 }
+// A DTC tends to return explanation articles rather than local businesses.
+function shopQuery(prompt){
+  const parts=prompt.split(/\s+near\s+/i);
+  const area=parts.length>1?parts.pop().trim():'';
+  const needs=parts.join(' ').replace(/\b[PBCU][0-9A-F]{4}\b/ig,'').replace(/\s+/g,' ').trim();
+  const query=(area+' '+needs+' local business address phone').trim().slice(0,300);
+  return {query,area};
+}
+function shopResults(rows,area){
+  if(!Array.isArray(rows))return [];
+  const city=area.split(',')[0].trim().toLowerCase().replace(/\s+[a-z]{2}(\s+\d{5})?$/,'');
+  const zip=area.match(/\b\d{5}\b/)?.[0];
+  return rows.filter(r=>{
+    const text=[r?.title,r?.url,r?.content].join(' ').toLowerCase();
+    return !/\/(articles?|blogs?|guides?|trouble-codes?)\//i.test(r?.url)&&
+      (city&&text.includes(city)||zip&&text.includes(zip))&&
+      /\b(auto|repair|service|mechanic|garage|dealership|automotive|motors|tire|transmission|brakes?)\b/.test(text);
+  });
+}
 function safeSources(rows){
   return (Array.isArray(rows)?rows:[]).flatMap(r=>{
     try{
@@ -96,15 +115,17 @@ module.exports = async function handler(req, res) {
     if(!reserve(network,kind))return busy();
     usage.search++;
     try{
+      const shop=task==='shops'?shopQuery(filterText(data.prompt)):null;
       const upstream=await fetch('https://api.tavily.com/search',{
         method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-        body:JSON.stringify({query:filterText(data.prompt),search_depth:'basic',auto_parameters:false,max_results:5,
+        body:JSON.stringify({query:shop?.query||filterText(data.prompt),search_depth:'basic',auto_parameters:false,max_results:shop?8:5,
           include_answer:false,include_raw_content:false,...searchDomains(task,data.prompt)}),
         signal:AbortSignal.timeout(12000)
       });
       if([429,432,433].includes(upstream.status))return pause(upstream);
       if(!upstream.ok)throw Error();
-      const links=safeSources((await upstream.json()).results);
+      const rows=(await upstream.json()).results;
+      const links=safeSources(shop?shopResults(rows,shop.area):rows);
       const sources=task==='references'?manualMatches(links,data.prompt):links;
       if(!sources.length)throw Error();
       const text=task==='shops'?lang('Search results via Tavily. Confirm location, services and reviews before booking.','Resultados de Tavily. Confirma ubicación, servicios y opiniones antes de reservar.'):
