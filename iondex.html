@@ -1,0 +1,3685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CarSense" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M32 10L14 18v13c0 11.8 7.7 22.8 18 26 10.3-3.2 18-14.2 18-26V18L32 10z' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 32l5 5 11-11' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>CarSense — Plain-English Car Diagnostics</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes blinkWarning {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .animate-blink-warning {
+      animation: blinkWarning 0.9s ease-in-out infinite;
+    }
+    @media print {
+      body { background: white !important; }
+      #app-shell > *:not(#handoff-modal) { display: none !important; }
+      #handoff-modal {
+        position: static !important;
+        background: white !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #handoff-modal-card {
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-800 min-h-screen flex justify-center">
+
+  <!-- Mobile-First App Shell -->
+  <div id="app-shell" class="w-full max-w-md bg-slate-50 min-h-screen sm:min-h-[94vh] sm:my-4 sm:rounded-3xl sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col relative overflow-x-hidden">
+
+    <!-- Sticky Slate Navy Header -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-4 pb-3 shadow-md sm:rounded-t-3xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- CarSense Shield/Pulse Icon -->
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold tracking-tight leading-tight">CarSense</h1>
+            <p class="text-[11px] text-slate-400 truncate">Plain-English Car Diagnostics</p>
+          </div>
+        </div>
+
+        <!-- Header Actions: Find Shops + Saved Count Pill -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openShopFinderModal()" class="flex items-center gap-1 bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 transition px-2.5 py-1.5 rounded-xl border border-sky-400/30 text-xs font-semibold text-sky-300">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <span>Shops</span>
+          </button>
+          <button type="button" onclick="switchTab('saved')" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 transition px-2.5 py-1.5 rounded-xl border border-slate-700 text-xs font-medium text-slate-200">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+            <span id="header-saved-count">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Optional Vehicle Context Bar -->
+    <section id="vehicle-bar" class="bg-white border-b border-slate-200 px-4 py-2.5 z-20">
+      <div id="vehicle-display" onclick="openVehicleModal()" class="flex items-center justify-between gap-2 cursor-pointer group">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-sky-50 text-slate-600 group-hover:text-sky-600 flex items-center justify-center shrink-0 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <p id="vehicle-label" class="text-xs font-bold text-slate-800 truncate">No vehicle set (optional)</p>
+              <span id="vehicle-vin-badge" class="hidden shrink-0 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-extrabold uppercase tracking-wider">VIN</span>
+              <span id="garage-count-badge" class="hidden shrink-0 px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[9px] font-extrabold uppercase tracking-wider">Garage</span>
+            </div>
+            <p id="vehicle-sublabel" class="text-[11px] text-slate-400 truncate">Tap to decode VIN or pick Year, Make, Model &amp; Engine</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="event.stopPropagation(); openVehicleModal()" id="vehicle-edit-btn" class="text-xs font-semibold text-sky-600 hover:text-sky-700 bg-sky-50 hover:bg-sky-100 px-2.5 py-1.5 rounded-lg transition">
+            Set Up
+          </button>
+          <button type="button" onclick="event.stopPropagation(); clearVehicle()" id="vehicle-clear-btn" class="hidden text-xs font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-2 py-1.5 rounded-lg transition" title="Clear active vehicle">
+            Clear
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Scrollable Content Area -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4 overflow-y-auto">
+
+      <!-- ==================== TAB 1: OBD-II CODE LOOKUP ==================== -->
+      <div id="tab-code" class="space-y-4 animate-fade-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">OBD-II Code Translator</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Enter one or more codes from a scan tool (e.g. P0420, or P0171 + P0174).</p>
+          </div>
+
+          <form onsubmit="handleCodeLookup(event)" class="space-y-3">
+            <!-- Queued Multi-Code Chips -->
+            <div id="queued-codes-wrap" class="hidden flex-wrap gap-1.5"></div>
+
+            <div class="flex gap-2">
+              <input
+                id="obd-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="e.g. P0420 or P0171, P0174"
+                oninput="this.value = this.value.toUpperCase()"
+                class="flex-1 text-center font-mono text-base font-bold tracking-wider uppercase bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:bg-white rounded-xl py-3 px-3 text-slate-900 placeholder:text-slate-300 focus:outline-none transition"
+              />
+              <button
+                type="button"
+                onclick="addCodeFromInput()"
+                class="px-3.5 py-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition shrink-0"
+                title="Queue another code to diagnose together"
+              >
+                + Add
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              id="translate-btn"
+              class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <span id="translate-btn-label">Translate Code</span>
+            </button>
+          </form>
+
+          <!-- Quick-Tap Example Chips -->
+          <div class="pt-1">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Try common single or multi-code examples</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="quickCode('P0420')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-xs font-bold text-slate-700 transition">P0420</button>
+              <button type="button" onclick="quickCode('P0300')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-xs font-bold text-slate-700 transition">P0300</button>
+              <button type="button" onclick="quickMultiCode(['P0171', 'P0174'])" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">P0171 + P0174</button>
+              <button type="button" id="chip-p20ee" onclick="quickCode('P20EE')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-xs font-bold text-slate-700 transition" title="Diesel SCR / DEF">P20EE</button>
+              <button type="button" onclick="quickCode('P0455')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-xs font-bold text-slate-700 transition">P0455</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code Lookup Loading State -->
+        <div id="code-loading" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-3 animate-fade-in">
+          <div class="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
+          <div>
+            <p class="text-sm font-semibold text-slate-800">Checking diagnostic data...</p>
+            <p class="text-xs text-slate-500 mt-0.5">Translating code into plain English</p>
+          </div>
+        </div>
+
+        <!-- Code Lookup Error State -->
+        <div id="code-error" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 text-rose-800 text-sm space-y-1 animate-fade-in">
+          <p class="font-bold">Couldn't look up that code</p>
+          <p id="code-error-msg" class="text-xs text-rose-700"></p>
+        </div>
+
+        <!-- Code Lookup Results Container -->
+        <div id="code-result" class="hidden space-y-3 animate-fade-in"></div>
+      </div>
+
+      <!-- ==================== TAB 2: SYMPTOM TRIAGE ==================== -->
+      <div id="tab-symptom" class="hidden space-y-4 animate-fade-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Symptom Triage</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tell us what you're noticing—no car jargon needed.</p>
+          </div>
+
+          <!-- Step 1: Category Selector Grid -->
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-2">1. What are you noticing?</p>
+            <div id="category-grid" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Conditional Fluid Leak Color Guide -->
+          <div id="fluid-leak-guide" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5 animate-fade-in">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-slate-800">What color is the fluid?</p>
+              <span class="text-[10px] font-semibold text-slate-400">Tap a swatch</span>
+            </div>
+            <div id="fluid-swatch-grid" class="grid grid-cols-2 gap-2"></div>
+            <div id="fluid-swatch-info" class="hidden rounded-xl p-2.5 border text-xs space-y-1 animate-fade-in"></div>
+          </div>
+
+          <!-- Step 2: When does it happen? -->
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-2">2. When does it happen? <span class="font-normal text-slate-400">(select all that apply)</span></p>
+            <div id="timing-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Step 3: Own words -->
+          <div>
+            <label for="symptom-notes" class="block text-xs font-bold text-slate-700 mb-1.5">3. Describe it in your own words <span class="font-normal text-slate-400">(optional)</span></label>
+            <textarea
+              id="symptom-notes"
+              rows="3"
+              placeholder="e.g., High-pitched squealing from the front right wheel when I slow down, or a sweet maple-syrup smell after parking..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none transition resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="button"
+            onclick="handleSymptomTriage(false)"
+            id="triage-btn"
+            class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            <span>Check My Symptom</span>
+          </button>
+        </div>
+
+        <!-- Symptom Loading State -->
+        <div id="symptom-loading" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-3 animate-fade-in">
+          <div class="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
+          <div>
+            <p class="text-sm font-semibold text-slate-800">Checking diagnostic data...</p>
+            <p class="text-xs text-slate-500 mt-0.5">Reviewing safety level and likely causes</p>
+          </div>
+        </div>
+
+        <!-- Symptom Error State -->
+        <div id="symptom-error" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 text-rose-800 text-sm space-y-1 animate-fade-in">
+          <p class="font-bold">Couldn't complete symptom check</p>
+          <p id="symptom-error-msg" class="text-xs text-rose-700"></p>
+        </div>
+
+        <!-- Symptom Results Container -->
+        <div id="symptom-result" class="hidden space-y-3 animate-fade-in"></div>
+      </div>
+
+      <!-- ==================== TAB 3: DASHBOARD WARNING LIGHTS ==================== -->
+      <div id="tab-lights" class="hidden space-y-4 animate-fade-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Dashboard Light Decoder</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tap the symbol lit up on your dashboard for instant safety guidance.</p>
+          </div>
+
+          <div class="flex gap-1.5">
+            <button type="button" id="light-filter-all" onclick="filterDashLights('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">All Lights</button>
+            <button type="button" id="light-filter-red" onclick="filterDashLights('red')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">Red (Urgent)</button>
+            <button type="button" id="light-filter-amber" onclick="filterDashLights('amber')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">Yellow / Amber</button>
+          </div>
+
+          <div id="dash-lights-grid" class="grid grid-cols-3 gap-2.5 pt-1"></div>
+        </div>
+
+        <div id="dash-light-detail" class="hidden animate-fade-in"></div>
+      </div>
+
+      <!-- ==================== TAB 4: SPECS & TSBs ==================== -->
+      <div id="tab-service" class="hidden space-y-4 animate-fade-in">
+        <!-- Empty Vehicle Prompt -->
+        <div id="service-no-vehicle" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Manufacturer Literature &amp; Log Book</h2>
+            <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Set your vehicle (1998–present) to track maintenance history, pull official NHTSA recalls, TSBs/FSAs/GSBs, and common maintenance specs.</p>
+          </div>
+          <button type="button" onclick="openVehicleModal()" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
+            Set Up My Vehicle
+          </button>
+        </div>
+
+        <!-- Active Vehicle Service Content -->
+        <div id="service-content" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
+            <button type="button" id="stab-btn-log" onclick="switchServiceSubTab('log')" class="py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition bg-slate-900 text-white shadow-xs">
+              Log Book
+            </button>
+            <button type="button" id="stab-btn-specs" onclick="switchServiceSubTab('specs')" class="py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition text-slate-600 hover:bg-slate-50">
+              Common Maintenance Specs
+            </button>
+            <button type="button" id="stab-btn-recalls" onclick="switchServiceSubTab('recalls')" class="py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition text-slate-600 hover:bg-slate-50">
+              NHTSA Recalls
+            </button>
+            <button type="button" id="stab-btn-tsbs" onclick="switchServiceSubTab('tsbs')" class="py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition text-slate-600 hover:bg-slate-50">
+              TSBs / FSAs
+            </button>
+          </div>
+
+          <!-- SUB-TAB 1: LIVE NHTSA RECALLS (VIN ONLY) -->
+          <div id="stab-recalls" class="hidden space-y-3">
+            <div id="recalls-vin-required" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-amber-200 text-center space-y-3">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Enter a VIN to Show Active Recalls</h3>
+                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                  You entered <strong id="recalls-ymm-label" class="text-slate-800">your vehicle</strong> by Year, Make, and Model. <strong>You need to enter a 17-character VIN for it to show active recalls</strong>—Year, Make, and Model alone cannot verify which recalls are active on your specific vehicle.
+                </p>
+              </div>
+              <button type="button" onclick="openVehicleModal('vin')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Enter My VIN
+              </button>
+            </div>
+
+            <div id="recalls-vin-ready" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Official NHTSA Safety Recalls</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Live data from the U.S. Dept. of Transportation.</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase shrink-0">VIN Verified</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active VIN</p>
+                  <p id="recalls-active-vin" class="font-mono text-xs font-bold text-slate-800 truncate"></p>
+                </div>
+                <button type="button" onclick="copyTextById('recalls-active-vin')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold shrink-0 transition">
+                  Copy VIN
+                </button>
+              </div>
+              <button type="button" id="fetch-recalls-btn" onclick="fetchNhtsaRecalls()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                <span>Check Official Recalls</span>
+              </button>
+              <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer" class="block text-center text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline pt-0.5">
+                Verify open/completed status on NHTSA.gov →
+              </a>
+            </div>
+            <div id="recalls-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
+              <div class="w-8 h-8 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
+              <p class="text-xs font-semibold text-slate-700">Querying NHTSA Recalls database...</p>
+            </div>
+            <div id="recalls-result" class="space-y-2.5"></div>
+          </div>
+
+          <!-- SUB-TAB 2: TSBs / FSAs / GSBs -->
+          <div id="stab-tsbs" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Manufacturer TSBs, FSAs &amp; GSBs</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Searches real-time manufacturer service bulletins &amp; field actions for your exact powertrain.</p>
+              </div>
+              <div class="flex gap-2">
+                <input
+                  id="tsb-filter-input"
+                  type="text"
+                  placeholder="Optional: code or symptom (e.g. P20EE, shifting, brakes)"
+                  class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
+                />
+              </div>
+              <button type="button" id="fetch-tsbs-btn" onclick="fetchGroundedBulletins()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+                <span>Search Bulletins (TSB / FSA / GSB)</span>
+              </button>
+            </div>
+            <div id="tsbs-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
+              <div class="w-8 h-8 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
+              <p class="text-xs font-semibold text-slate-700">Searching manufacturer bulletins &amp; technical literature...</p>
+            </div>
+            <div id="tsbs-result" class="space-y-3"></div>
+          </div>
+
+          <!-- SUB-TAB 3: COMMON MAINTENANCE SPECS -->
+          <div id="stab-specs" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Common Maintenance Specs</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Engine oil, coolant, transmission capacities, lug nut &amp; drain plug torque specs.</p>
+              </div>
+              <button type="button" id="fetch-specs-btn" onclick="fetchMaintenanceSpecs()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085" /></svg>
+                <span>Load Common Maintenance Specs</span>
+              </button>
+            </div>
+            <div id="specs-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
+              <div class="w-8 h-8 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
+              <p class="text-xs font-semibold text-slate-700">Loading common maintenance specs...</p>
+            </div>
+            <div id="specs-result" class="space-y-3"></div>
+          </div>
+
+          <!-- SUB-TAB 4: MAINTENANCE LOG BOOK -->
+          <div id="stab-log" class="space-y-3">
+            <!-- Odometer & Manufacturer Schedule Sync Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Maintenance Log Book</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Log completed services to track what's due next by manufacturer spec.</p>
+                </div>
+                <span id="log-oem-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">OEM Synced</span>
+              </div>
+
+              <!-- Quick Current Odometer Updater -->
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 flex items-center gap-2">
+                <div class="flex-1 min-w-0">
+                  <label for="log-current-odometer" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Current Odometer (mi)</label>
+                  <input id="log-current-odometer" type="number" inputmode="numeric" min="0" max="999999" placeholder="Enter current mileage" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <button type="button" onclick="updateOdometerFromLog()" class="mt-4 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition shrink-0">
+                  Update
+                </button>
+              </div>
+
+              <button type="button" id="sync-oem-schedule-btn" onclick="syncOemMaintenanceSchedule()" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                <span>Sync Manufacturer Maintenance Intervals</span>
+              </button>
+              <div id="log-oem-status" class="hidden text-[11px] font-medium text-center px-2.5 py-1.5 rounded-lg"></div>
+            </div>
+
+            <!-- Add Maintenance Entry Form -->
+            <form id="log-entry-form" onsubmit="addMaintenanceLogEntry(event)" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Log Completed Maintenance</h4>
+
+              <div class="space-y-1.5">
+                <label for="log-service-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Maintenance Service</label>
+                <select id="log-service-select" onchange="handleLogServiceChange()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"></select>
+                <input id="log-service-custom" type="text" placeholder="Type custom service (e.g. Fuel Injector Cleaning)" class="hidden w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="log-date" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date Completed</label>
+                  <input id="log-date" type="date" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label for="log-mileage" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Mileage When Done</label>
+                  <input id="log-mileage" type="number" inputmode="numeric" min="0" max="999999" required placeholder="e.g. 42500" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="log-interval-miles" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">OEM Interval (Miles)</label>
+                  <input id="log-interval-miles" type="number" inputmode="numeric" min="500" max="200000" placeholder="e.g. 7500" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label for="log-interval-months" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Or Time (Months)</label>
+                  <input id="log-interval-months" type="number" inputmode="numeric" min="1" max="120" placeholder="e.g. 6" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+                </div>
+              </div>
+
+              <div>
+                <label for="log-notes" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Notes / Shop / Fluid Used <span class="font-normal text-slate-400">(Optional)</span></label>
+                <input id="log-notes" type="text" placeholder="e.g. Full synthetic 5W-30, OEM filter, done at local shop" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
+                Save to Log Book
+              </button>
+            </form>
+
+            <!-- Next Due Maintenance Tracker -->
+            <div id="log-upcoming-section" class="space-y-2.5"></div>
+
+            <!-- Full Service History -->
+            <div id="log-history-section" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 5: SAVED REPORTS ==================== -->
+      <div id="tab-saved" class="hidden space-y-3 animate-fade-in">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Saved Reports</h2>
+            <p class="text-xs text-slate-500">Keep these handy when talking to your repair shop.</p>
+          </div>
+          <button
+            type="button"
+            onclick="openHandoffModal()"
+            class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 shrink-0"
+          >
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+            Shop Sheet
+          </button>
+        </div>
+        <div id="saved-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Unobtrusive Safety Disclaimer -->
+      <p class="text-[11px] text-center text-slate-400 px-3 pt-2 leading-relaxed">
+        CarSense provides plain-English guidance to help you make informed decisions. Always trust your instincts—if your vehicle feels unsafe, pull over and consult a certified mechanic.
+      </p>
+    </main>
+
+    <!-- Sticky Bottom Navigation Bar (5 Tabs) -->
+    <nav class="fixed sm:sticky bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-2 z-30 sm:rounded-b-3xl">
+      <div class="grid grid-cols-5 gap-1">
+        <button type="button" onclick="switchTab('code')" id="nav-code" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-sky-600 bg-sky-50/80">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Codes</span>
+        </button>
+
+        <button type="button" onclick="switchTab('symptom')" id="nav-symptom" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-slate-500 hover:text-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Symptoms</span>
+        </button>
+
+        <button type="button" onclick="switchTab('lights')" id="nav-lights" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-slate-500 hover:text-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Lights</span>
+        </button>
+
+        <button type="button" onclick="switchTab('service')" id="nav-service" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-slate-500 hover:text-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Service</span>
+        </button>
+
+        <button type="button" onclick="switchTab('saved')" id="nav-saved" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-slate-500 hover:text-slate-800 relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Saved</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-msg">Saved!</span>
+    </div>
+
+    <!-- Saved Report Detail Modal -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-50 w-full max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+        <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+          <h3 id="modal-title" class="text-sm font-bold truncate pr-2">Saved Report</h3>
+          <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="modal-body" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- My Vehicle Setup Modal / Drawer -->
+    <div id="vehicle-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-50 w-full max-w-md max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+        <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-sm font-bold">My Garage &amp; Vehicle</h3>
+            <p class="text-[11px] text-slate-400">Save multiple household vehicles &amp; switch anytime</p>
+          </div>
+          <button type="button" onclick="closeVehicleModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Saved Garage Switcher Strip -->
+        <div id="garage-section" class="hidden bg-slate-100/90 border-b border-slate-200 px-4 py-2.5 space-y-2 shrink-0">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Saved in My Garage</p>
+            <button type="button" onclick="startAddingNewVehicle()" class="text-[11px] font-bold text-sky-600 hover:text-sky-700">+ Add Another Vehicle</button>
+          </div>
+          <div id="garage-list" class="space-y-1.5 max-h-32 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Two-Tab Switcher -->
+        <div class="bg-white border-b border-slate-200 px-4 pt-3 pb-2.5 shrink-0">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="vtab-btn-vin" onclick="switchVehicleTab('vin')" class="py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs">
+              VIN Decoder
+            </button>
+            <button type="button" id="vtab-btn-manual" onclick="switchVehicleTab('manual')" class="py-2 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800">
+              Manual Entry
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-4 overflow-y-auto space-y-4 flex-1">
+
+          <!-- ===== VEHICLE TAB 1: VIN DECODER ===== -->
+          <div id="vtab-vin" class="space-y-3.5">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="vin-input" class="text-xs font-bold text-slate-800">17-Character VIN</label>
+                <span id="vin-counter" class="text-[11px] font-bold text-slate-400">0/17</span>
+              </div>
+
+              <input
+                id="vin-input"
+                type="text"
+                maxlength="17"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="e.g. 1FT8W2BT5RED12345"
+                oninput="handleVinInput(this)"
+                class="w-full text-center font-mono text-base font-bold tracking-wider uppercase bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:bg-white rounded-xl py-3 px-3 text-slate-900 placeholder:text-slate-300 focus:outline-none transition"
+              />
+
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  id="decode-vin-btn"
+                  onclick="decodeVin()"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+                >
+                  <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+                  <span>Decode VIN</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="trySampleVin()"
+                  class="px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition shrink-0"
+                >
+                  Try Sample VIN
+                </button>
+              </div>
+
+              <!-- Collapsible "Where do I find my VIN?" Guide -->
+              <div class="pt-1 border-t border-slate-100">
+                <button type="button" onclick="toggleVinHelp()" class="w-full flex items-center justify-between text-left text-xs font-semibold text-slate-600 hover:text-slate-900 py-1">
+                  <span class="flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" /></svg>
+                    Where do I find my VIN?
+                  </span>
+                  <svg id="vin-help-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                <div id="vin-help-body" class="hidden mt-2 space-y-1.5 text-[11px] text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                  <p><strong class="text-slate-800">1. Windshield:</strong> Look through the lower-left corner of the front windshield (driver's side) from outside the car.</p>
+                  <p><strong class="text-slate-800">2. Driver's Door Jamb:</strong> Open the driver's door and look at the white/silver sticker where the door latches.</p>
+                  <p><strong class="text-slate-800">3. Paperwork:</strong> Printed on your auto insurance card, vehicle registration, or title. (VINs never use letters I, O, or Q.)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIN Loading -->
+            <div id="vin-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
+              <div class="w-8 h-8 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
+              <p class="text-xs font-semibold text-slate-700">Decoding VIN via NHTSA database...</p>
+            </div>
+
+            <!-- VIN Error -->
+            <div id="vin-error" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800 space-y-1">
+              <p class="font-bold">Could not decode VIN</p>
+              <p id="vin-error-msg" class="text-rose-700"></p>
+            </div>
+
+            <!-- VIN Decoded Review & Tweak Form -->
+            <div id="vin-decoded-box" class="hidden bg-white rounded-2xl p-3.5 border border-emerald-200 space-y-3 animate-fade-in">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  VIN Decoded — Review &amp; Save
+                </span>
+                <span class="text-[10px] font-medium text-slate-400">Editable</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Year</label>
+                  <input id="dec-year" type="text" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Make</label>
+                  <input id="dec-make" type="text" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Model</label>
+                  <input id="dec-model" type="text" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Trim</label>
+                  <input id="dec-trim" type="text" placeholder="e.g. Lariat, XLT" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Drivetrain</label>
+                  <input id="dec-drive" type="text" placeholder="e.g. 4WD, AWD" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Engine</label>
+                <input id="dec-engine" type="text" placeholder="e.g. 6.7L V8 Diesel" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Current Mileage <span class="font-normal text-slate-400">(Optional)</span></label>
+                <input id="dec-mileage" type="number" inputmode="numeric" min="0" max="999999" placeholder="e.g. 42500" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <button type="button" onclick="saveDecodedVehicle()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                Save as My Vehicle
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== VEHICLE TAB 2: MANUAL ENTRY ===== -->
+          <div id="vtab-manual" class="hidden space-y-3.5">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Presets</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyVehiclePreset('2024 Ford F-250')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-[11px] font-semibold text-slate-700 transition">2024 Ford F-250</button>
+                <button type="button" onclick="applyVehiclePreset('2023 Ford F-150')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-[11px] font-semibold text-slate-700 transition">2023 Ford F-150</button>
+                <button type="button" onclick="applyVehiclePreset('2022 Toyota RAV4')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-[11px] font-semibold text-slate-700 transition">2022 Toyota RAV4</button>
+                <button type="button" onclick="applyVehiclePreset('2021 Honda CR-V')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-[11px] font-semibold text-slate-700 transition">2021 Honda CR-V</button>
+                <button type="button" onclick="applyVehiclePreset('2023 Chevy Silverado 1500')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-[11px] font-semibold text-slate-700 transition">2023 Silverado 1500</button>
+                <button type="button" onclick="applyVehiclePreset('2022 Ram 1500')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-[11px] font-semibold text-slate-700 transition">2022 Ram 1500</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="veh-year" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Year</label>
+                  <input id="veh-year" type="number" inputmode="numeric" placeholder="2024" min="1980" max="2027" oninput="checkBuiltInPresetMatch()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="veh-make" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Make</label>
+                  <input id="veh-make" type="text" placeholder="Ford" oninput="checkBuiltInPresetMatch()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="veh-model" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Model</label>
+                  <input id="veh-model" type="text" placeholder="F-250" oninput="checkBuiltInPresetMatch()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                id="autoload-specs-btn"
+                onclick="autoLoadTrimsAndEngines()"
+                class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
+                <span>Auto-Load Trims &amp; Engines</span>
+              </button>
+
+              <div id="specs-status" class="hidden text-[11px] font-medium text-center px-2 py-1.5 rounded-lg"></div>
+
+              <div class="space-y-1.5">
+                <label for="veh-trim-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Trim</label>
+                <select id="veh-trim-select" onchange="handleSpecSelectChange('trim')" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="">Not Sure / Skip</option>
+                  <option value="__custom__">Custom Trim...</option>
+                </select>
+                <input id="veh-trim-custom" type="text" placeholder="Type custom trim (e.g. Lariat, Touring)" class="hidden w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="veh-engine-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Engine</label>
+                <select id="veh-engine-select" onchange="handleSpecSelectChange('engine')" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="">Not Sure / Skip</option>
+                  <option value="__custom__">Custom Engine...</option>
+                </select>
+                <input id="veh-engine-custom" type="text" placeholder="Type custom engine (e.g. 6.7L Power Stroke Diesel)" class="hidden w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="veh-mileage" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Current Mileage <span class="font-normal text-slate-400">(Optional — helps check warranty &amp; due maintenance)</span></label>
+                <input id="veh-mileage" type="number" inputmode="numeric" min="0" max="999999" placeholder="e.g. 42500" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <p class="text-[11px] text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100 leading-relaxed">
+                <strong class="text-slate-700">Not sure which engine you have?</strong> Switch to the <button type="button" onclick="switchVehicleTab('vin')" class="text-sky-600 font-bold underline">VIN Decoder</button> tab—it finds your exact engine automatically!
+              </p>
+
+              <button type="button" onclick="saveManualVehicle()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
+                Save Vehicle
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Driver Shop Handoff Sheet Modal -->
+    <div id="handoff-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="handoff-modal-card" class="bg-slate-50 w-full max-w-md max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+        <div class="no-print bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-sm font-bold">Driver Shop Handoff Sheet</h3>
+            <p class="text-[11px] text-slate-400">Copy or print to hand straight to your service advisor</p>
+          </div>
+          <button type="button" onclick="closeHandoffModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-3 flex-1">
+          <div class="no-print bg-white rounded-2xl p-3 border border-slate-200 space-y-1.5">
+            <label for="handoff-custom-note" class="block text-[11px] font-bold text-slate-700">Add a Note for the Service Advisor (Optional)</label>
+            <input
+              id="handoff-custom-note"
+              type="text"
+              placeholder="e.g., Please call me with an estimate before doing any work."
+              oninput="renderHandoffPreview()"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
+            />
+          </div>
+
+          <div id="handoff-sheet-preview" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3 text-slate-800"></div>
+        </div>
+
+        <div class="no-print bg-white border-t border-slate-200 px-4 py-3 flex gap-2 shrink-0">
+          <button type="button" onclick="copyHandoffSheet()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>
+            Copy Summary
+          </button>
+          <button type="button" onclick="printHandoffSheet()" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" /></svg>
+            Print
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Find a Top-Rated Shop Modal -->
+    <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-50 w-full max-w-md max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+        <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-sm font-bold">Find a Top-Rated Shop</h3>
+            <p class="text-[11px] text-slate-400">Matched to your specific vehicle &amp; location</p>
+          </div>
+          <button type="button" onclick="closeShopFinderModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+          <div id="shop-vehicle-banner" class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-1"></div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+            <div class="space-y-1.5">
+              <label for="shop-location-input" class="block text-[11px] font-bold text-slate-700">Your ZIP Code or City, State</label>
+              <div class="flex gap-2">
+                <input
+                  id="shop-location-input"
+                  type="text"
+                  placeholder="e.g. 33801 or Lakeland, FL"
+                  class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
+                />
+                <button
+                  type="button"
+                  id="shop-gps-btn"
+                  onclick="useMyLocationForShops()"
+                  class="px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition shrink-0 flex items-center gap-1"
+                  title="Use my current location"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                  GPS
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold text-slate-700">Shop Type</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" id="shop-type-any" onclick="setShopTypeFilter('any')" class="py-2 px-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-white transition">Best Match</button>
+                <button type="button" id="shop-type-independent" onclick="setShopTypeFilter('independent')" class="py-2 px-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Specialist / Indep.</button>
+                <button type="button" id="shop-type-dealer" onclick="setShopTypeFilter('dealer')" class="py-2 px-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Dealership</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="shop-issue-input" class="block text-[11px] font-bold text-slate-700">Issue or Service Needed <span class="font-normal text-slate-400">(Optional)</span></label>
+              <input
+                id="shop-issue-input"
+                type="text"
+                placeholder="e.g. P0420 check engine, diesel DEF, brakes, coolant leak"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
+              />
+            </div>
+
+            <button
+              type="button"
+              id="find-shops-btn"
+              onclick="findTopRatedShops()"
+              class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+              <span>Find Highest-Rated Shops Near Me</span>
+            </button>
+          </div>
+
+          <div id="shop-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
+            <div class="w-8 h-8 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
+            <p class="text-xs font-semibold text-slate-700">Searching top-rated shops matched to your vehicle...</p>
+          </div>
+
+          <div id="shop-results" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // GEMINI API HELPERS (AUTO-SWITCHES TO /api/gemini ON VERCEL)
+    // =========================================================================
+    function getGeminiEndpoint() {
+      const host = window.location.hostname || "";
+      const isLiveHosted =
+        window.location.protocol.startsWith("http") &&
+        host !== "" &&
+        !host.includes("usercontent") &&
+        !host.includes("googleusercontent") &&
+        !host.includes("google.com");
+
+      return isLiveHosted
+        ? "/api/gemini"
+        : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+    }
+
+    async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+      const url = getGeminiEndpoint();
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) return res.json();
+
+        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+          continue;
+        }
+
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Service error (${res.status}). ${errText.slice(0, 120)}`);
+      }
+    }
+
+    async function callGeminiStructured(systemPrompt, userPrompt, responseSchema) {
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.25,
+          responseMimeType: "application/json",
+          responseSchema
+        }
+      };
+
+      const json = await fetchGeminiWithRetry(payload);
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error("Empty response from diagnostic engine.");
+      return JSON.parse(rawText);
+    }
+
+    async function callGeminiWithSearch(systemPrompt, userPrompt) {
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.25 }
+      };
+
+      const json = await fetchGeminiWithRetry(payload);
+      const candidate = json?.candidates?.[0];
+      const text = candidate?.content?.parts?.map(p => p.text || "").join("\n") || "";
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const seen = new Set();
+      const sources = [];
+      for (const ch of chunks) {
+        const uri = ch?.web?.uri;
+        const title = ch?.web?.title || uri;
+        if (uri && !seen.has(uri)) {
+          seen.add(uri);
+          sources.push({ uri, title });
+        }
+      }
+      return { text, sources };
+    }
+
+    // =========================================================================
+    // VEHICLE, GARAGE & POWERTRAIN HELPERS
+    // =========================================================================
+    function formatMileage(mileage) {
+      const n = parseInt(String(mileage || "").replace(/[^0-9]/g, ""), 10);
+      return Number.isFinite(n) && n > 0 ? `${n.toLocaleString()} mi` : "";
+    }
+
+    function getVehicleString(veh = state.vehicle) {
+      if (!veh) return "";
+      const base = [veh.year, veh.make, veh.model].filter(Boolean).join(" ");
+      const extras = [veh.trim, veh.engine].filter(Boolean).join(" • ");
+      return extras ? `${base} (${extras})` : base;
+    }
+
+    function getVehiclePromptContext() {
+      if (!state.vehicle) return "Not specified";
+      const parts = [];
+      const ymm = [state.vehicle.year, state.vehicle.make, state.vehicle.model].filter(Boolean).join(" ");
+      if (ymm) parts.push(`Vehicle: ${ymm}`);
+      if (state.vehicle.trim) parts.push(`Trim: ${state.vehicle.trim}`);
+      if (state.vehicle.engine) parts.push(`Engine: ${state.vehicle.engine}`);
+      if (state.vehicle.drivetrain) parts.push(`Drivetrain: ${state.vehicle.drivetrain}`);
+      if (state.vehicle.mileage) parts.push(`Current Mileage: ${Number(state.vehicle.mileage).toLocaleString()} miles`);
+      if (state.vehicle.vin) parts.push(`VIN: ${state.vehicle.vin}`);
+      return parts.join(" | ");
+    }
+
+    function getVehiclePowertrainType(veh = state.vehicle) {
+      if (!veh) return "unknown";
+      const eng = (veh.engine || "").toLowerCase();
+      const model = (veh.model || "").toLowerCase();
+      if (/\b(diesel|power\s*stroke|duramax|cummins|ecodiesel|tdi|bluetec|def)\b/i.test(eng)) {
+        return "diesel";
+      }
+      if (/\b(electric|bev|ev)\b/i.test(eng) || /\b(model\s*[3sxy]|leaf|bolt|ioniq\s*[56]|mach-e|lightning|rivian|lucid)\b/i.test(model)) {
+        return "electric";
+      }
+      if (eng || veh.make) return "gas";
+      return "unknown";
+    }
+
+    function loadGarageState() {
+      try {
+        const rawGarage = localStorage.getItem(STORAGE_KEYS.GARAGE);
+        if (rawGarage) {
+          const parsed = JSON.parse(rawGarage);
+          state.garage = Array.isArray(parsed.garage) ? parsed.garage : [];
+          state.activeVehicleId = parsed.activeVehicleId || null;
+          state.vehicle = state.garage.find(v => v.id === state.activeVehicleId) || state.garage[0] || null;
+          if (state.vehicle) state.activeVehicleId = state.vehicle.id;
+          return;
+        }
+        const legacy = localStorage.getItem(STORAGE_KEYS.VEHICLE);
+        if (legacy) {
+          const v = JSON.parse(legacy);
+          if (v && (v.year || v.make || v.model)) {
+            v.id = v.id || `veh_${Date.now()}`;
+            state.garage = [v];
+            state.activeVehicleId = v.id;
+            state.vehicle = v;
+            saveGarageState();
+          }
+        }
+      } catch {
+        state.garage = [];
+        state.vehicle = null;
+        state.activeVehicleId = null;
+      }
+    }
+
+    function saveGarageState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.GARAGE, JSON.stringify({
+          garage: state.garage,
+          activeVehicleId: state.activeVehicleId
+        }));
+      } catch (e) {
+        console.warn("Storage unavailable", e);
+      }
+    }
+
+    function persistVehicle(vehData) {
+      const id = (!state.editingNewVehicle && state.activeVehicleId)
+        ? state.activeVehicleId
+        : `veh_${Date.now()}`;
+      const record = { ...vehData, id };
+      const idx = state.garage.findIndex(v => v.id === id);
+      if (idx >= 0) {
+        state.garage[idx] = record;
+      } else {
+        state.garage.unshift(record);
+      }
+      state.activeVehicleId = id;
+      state.vehicle = record;
+      state.editingNewVehicle = false;
+      saveGarageState();
+      updateVehicleUI();
+    }
+
+    function updateVehicleUI() {
+      const label = document.getElementById("vehicle-label");
+      const sublabel = document.getElementById("vehicle-sublabel");
+      const vinBadge = document.getElementById("vehicle-vin-badge");
+      const garageBadge = document.getElementById("garage-count-badge");
+      const editBtn = document.getElementById("vehicle-edit-btn");
+      const clearBtn = document.getElementById("vehicle-clear-btn");
+
+      const vehStr = getVehicleString();
+      if (vehStr) {
+        label.textContent = vehStr;
+        const mileageStr = formatMileage(state.vehicle.mileage);
+        const subParts = [state.vehicle.drivetrain, mileageStr].filter(Boolean);
+        sublabel.textContent = subParts.length
+          ? `${subParts.join(" • ")} • Tailoring diagnostics to this vehicle`
+          : "Tailoring diagnostics to your exact vehicle";
+        editBtn.textContent = state.garage.length > 1 ? "Switch" : "Edit";
+        clearBtn.classList.remove("hidden");
+        vinBadge.classList.toggle("hidden", !state.vehicle.vin);
+        garageBadge.classList.toggle("hidden", state.garage.length <= 1);
+        if (state.garage.length > 1) {
+          garageBadge.textContent = `${state.garage.length} Cars`;
+        }
+      } else {
+        label.textContent = "No vehicle set (optional)";
+        sublabel.textContent = "Tap to decode VIN or pick Year, Make, Model & Engine";
+        editBtn.textContent = "Set Up";
+        clearBtn.classList.add("hidden");
+        vinBadge.classList.add("hidden");
+        garageBadge.classList.toggle("hidden", state.garage.length === 0);
+        if (state.garage.length > 0) {
+          garageBadge.textContent = `${state.garage.length} Saved`;
+        }
+      }
+
+      // Hide diesel-only P20EE chip when a non-diesel vehicle is active
+      const p20eeChip = document.getElementById("chip-p20ee");
+      if (p20eeChip) {
+        const pt = getVehiclePowertrainType();
+        p20eeChip.classList.toggle("hidden", pt === "gas" || pt === "electric");
+      }
+
+      syncServiceTabState();
+      renderDashLights();
+    }
+
+    function clearVehicle() {
+      state.vehicle = null;
+      state.activeVehicleId = null;
+      state.editingNewVehicle = false;
+      saveGarageState();
+
+      // 1. Reset Codes tab
+      state.pendingCodes = [];
+      state.lastCodeResult = null;
+      const obdInput = document.getElementById("obd-input");
+      if (obdInput) obdInput.value = "";
+      renderQueuedCodes();
+      const codeResult = document.getElementById("code-result");
+      if (codeResult) { codeResult.innerHTML = ""; codeResult.classList.add("hidden"); }
+      const codeError = document.getElementById("code-error");
+      if (codeError) codeError.classList.add("hidden");
+
+      // 2. Reset Symptoms tab
+      state.selectedCategory = null;
+      state.selectedFluidColor = null;
+      state.selectedTimings = new Set();
+      state.lastSymptomResult = null;
+      const symptomNotes = document.getElementById("symptom-notes");
+      if (symptomNotes) symptomNotes.value = "";
+      renderSymptomControls();
+      const symptomResult = document.getElementById("symptom-result");
+      if (symptomResult) { symptomResult.innerHTML = ""; symptomResult.classList.add("hidden"); }
+      const symptomError = document.getElementById("symptom-error");
+      if (symptomError) symptomError.classList.add("hidden");
+
+      // 3. Reset Lights tab
+      state.lightFilter = "all";
+      state.selectedLightId = null;
+      filterDashLights("all");
+
+      // 4. Reset Specs & TSBs tab
+      ["recalls-result", "tsbs-result", "specs-result"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = "";
+      });
+      const tsbFilter = document.getElementById("tsb-filter-input");
+      if (tsbFilter) tsbFilter.value = "";
+
+      // 5. Close modals, refresh UI, return to home tab
+      closeVehicleModal();
+      closeModal();
+      closeHandoffModal();
+      closeShopFinderModal();
+      updateVehicleUI();
+      switchTab("code");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Vehicle cleared — back to home screen");
+    }
+
+    // =========================================================================
+    // VEHICLE SETUP MODAL (GARAGE + VIN DECODER + MANUAL ENTRY)
+    // =========================================================================
+    function openVehicleModal(defaultTab = "vin") {
+      state.editingNewVehicle = false;
+      renderGarageList();
+      prefillVehicleModalFields(state.vehicle);
+      switchVehicleTab(defaultTab);
+      document.getElementById("vehicle-modal").classList.remove("hidden");
+    }
+
+    function closeVehicleModal() {
+      const m = document.getElementById("vehicle-modal");
+      if (m) m.classList.add("hidden");
+    }
+
+    function switchVehicleTab(tab) {
+      const vinPanel = document.getElementById("vtab-vin");
+      const manualPanel = document.getElementById("vtab-manual");
+      const vinBtn = document.getElementById("vtab-btn-vin");
+      const manualBtn = document.getElementById("vtab-btn-manual");
+
+      const isVin = tab === "vin";
+      vinPanel.classList.toggle("hidden", !isVin);
+      manualPanel.classList.toggle("hidden", isVin);
+
+      vinBtn.className = isVin
+        ? "py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs"
+        : "py-2 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800";
+      manualBtn.className = !isVin
+        ? "py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs"
+        : "py-2 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800";
+    }
+
+    function renderGarageList() {
+      const section = document.getElementById("garage-section");
+      const list = document.getElementById("garage-list");
+      if (!section || !list) return;
+
+      if (!state.garage.length) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      list.innerHTML = state.garage.map(v => {
+        const isActive = v.id === state.activeVehicleId && !state.editingNewVehicle;
+        const title = [v.year, v.make, v.model].filter(Boolean).join(" ") || "Unnamed Vehicle";
+        const mileageStr = formatMileage(v.mileage);
+        const sub = [v.trim, v.engine, mileageStr].filter(Boolean).join(" • ") || (v.vin ? `VIN: ${v.vin}` : "No engine set");
+        return `
+          <div onclick="selectGarageVehicle('${v.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${
+            isActive ? "bg-white border-sky-400 shadow-xs ring-1 ring-sky-400/30" : "bg-white/70 border-slate-200 hover:bg-white"
+          }">
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${isActive ? "bg-sky-500 text-white" : "border border-slate-300"}">
+                ${isActive ? `<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>` : ""}
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(title)}</p>
+                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(sub)}</p>
+              </div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); removeGarageVehicle('${v.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Remove from garage">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectGarageVehicle(id) {
+      state.editingNewVehicle = false;
+      state.activeVehicleId = id;
+      state.vehicle = state.garage.find(v => v.id === id) || null;
+      saveGarageState();
+      updateVehicleUI();
+      renderGarageList();
+      prefillVehicleModalFields(state.vehicle);
+      showToast(`Switched to ${[state.vehicle?.year, state.vehicle?.make, state.vehicle?.model].filter(Boolean).join(" ")}`);
+    }
+
+    function removeGarageVehicle(id) {
+      state.garage = state.garage.filter(v => v.id !== id);
+      if (state.activeVehicleId === id) {
+        state.activeVehicleId = state.garage[0]?.id ?? null;
+        state.vehicle = state.garage[0] || null;
+      }
+      saveGarageState();
+      updateVehicleUI();
+      renderGarageList();
+      showToast("Removed from My Garage");
+    }
+
+    function startAddingNewVehicle() {
+      state.editingNewVehicle = true;
+      prefillVehicleModalFields(null);
+      renderGarageList();
+      showToast("Enter details for your new vehicle");
+    }
+
+    function prefillVehicleModalFields(veh) {
+      document.getElementById("veh-year").value = veh?.year || "";
+      document.getElementById("veh-make").value = veh?.make || "";
+      document.getElementById("veh-model").value = veh?.model || "";
+      document.getElementById("veh-mileage").value = veh?.mileage || "";
+      document.getElementById("dec-mileage").value = veh?.mileage || "";
+      document.getElementById("vin-input").value = veh?.vin || "";
+      document.getElementById("vin-counter").textContent = `${(veh?.vin || "").length}/17`;
+      document.getElementById("vin-decoded-box").classList.add("hidden");
+      document.getElementById("vin-error").classList.add("hidden");
+      if (veh) {
+        checkBuiltInPresetMatch(veh.trim || "", veh.engine || "");
+      } else {
+        populateSpecSelect("veh-trim-select", "veh-trim-custom", [], "");
+        populateSpecSelect("veh-engine-select", "veh-engine-custom", [], "");
+      }
+    }
+
+    function handleVinInput(el) {
+      el.value = el.value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, "").slice(0, 17);
+      const counter = document.getElementById("vin-counter");
+      if (counter) {
+        counter.textContent = `${el.value.length}/17`;
+        counter.className = el.value.length === 17
+          ? "text-[11px] font-bold text-emerald-600"
+          : "text-[11px] font-bold text-slate-400";
+      }
+    }
+
+    function toggleVinHelp() {
+      const body = document.getElementById("vin-help-body");
+      const chev = document.getElementById("vin-help-chevron");
+      body.classList.toggle("hidden");
+      chev.classList.toggle("rotate-180");
+    }
+
+    function trySampleVin() {
+      const input = document.getElementById("vin-input");
+      input.value = "1FT8W2BT5RED12345";
+      handleVinInput(input);
+      decodeVin();
+    }
+
+    function formatTitleCase(str) {
+      if (!str) return "";
+      if (/^[A-Z0-9-]+$/.test(str) && str.length <= 5) return str;
+      return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    async function decodeVin() {
+      const vin = document.getElementById("vin-input").value.trim().toUpperCase();
+      const loading = document.getElementById("vin-loading");
+      const errBox = document.getElementById("vin-error");
+      const errMsg = document.getElementById("vin-error-msg");
+      const decodedBox = document.getElementById("vin-decoded-box");
+      const btn = document.getElementById("decode-vin-btn");
+
+      errBox.classList.add("hidden");
+      decodedBox.classList.add("hidden");
+
+      if (vin.length !== 17) {
+        errMsg.textContent = "A valid VIN must be exactly 17 characters (no I, O, or Q).";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      loading.classList.remove("hidden");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      try {
+        const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(vin)}?format=json`);
+        if (!res.ok) throw new Error(`NHTSA returned ${res.status}`);
+        const json = await res.json();
+        const r = json?.Results?.[0];
+        if (!r || (!r.Make && !r.Model && !r.ModelYear)) {
+          throw new Error("No vehicle data found for that VIN. Double-check the characters.");
+        }
+
+        const disp = r.DisplacementL ? `${parseFloat(r.DisplacementL).toFixed(1)}L` : "";
+        const cyl = r.EngineCylinders ? `${r.EngineCylinders}-Cyl` : "";
+        const fuel = r.FuelTypePrimary && r.FuelTypePrimary !== "Not Applicable" ? r.FuelTypePrimary : "";
+        const engineStr = [disp, cyl, r.EngineModel, fuel].filter(Boolean).join(" ").trim();
+
+        document.getElementById("dec-year").value = r.ModelYear || "";
+        document.getElementById("dec-make").value = formatTitleCase(r.Make || "");
+        document.getElementById("dec-model").value = r.Model || "";
+        document.getElementById("dec-trim").value = r.Trim || r.Series || "";
+        document.getElementById("dec-drive").value = r.DriveType || "";
+        document.getElementById("dec-engine").value = engineStr;
+
+        decodedBox.classList.remove("hidden");
+      } catch (err) {
+        errMsg.textContent = err.message || "Could not reach NHTSA VIN decoder.";
+        errBox.classList.remove("hidden");
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function saveDecodedVehicle() {
+      const year = document.getElementById("dec-year").value.trim();
+      const make = document.getElementById("dec-make").value.trim();
+      const model = document.getElementById("dec-model").value.trim();
+      const trim = document.getElementById("dec-trim").value.trim();
+      const drivetrain = document.getElementById("dec-drive").value.trim();
+      const engine = document.getElementById("dec-engine").value.trim();
+      const mileage = document.getElementById("dec-mileage").value.trim();
+      const vin = document.getElementById("vin-input").value.trim().toUpperCase();
+
+      if (!year && !make && !model) {
+        showToast("Please decode or enter a vehicle first");
+        return;
+      }
+
+      persistVehicle({ year, make, model, trim, engine, drivetrain, mileage, vin });
+      closeVehicleModal();
+      showToast("Vehicle saved from VIN!");
+    }
+
+    function applyVehiclePreset(presetKey) {
+      const p = VEHICLE_PRESETS[presetKey];
+      if (!p) return;
+      document.getElementById("veh-year").value = p.year;
+      document.getElementById("veh-make").value = p.make;
+      document.getElementById("veh-model").value = p.model;
+      populateSpecSelect("veh-trim-select", "veh-trim-custom", p.trims, "");
+      populateSpecSelect("veh-engine-select", "veh-engine-custom", p.engines, "");
+      showSpecsStatus(`Loaded ${p.trims.length} trims & ${p.engines.length} engines for ${presetKey}`, "success");
+    }
+
+    function checkBuiltInPresetMatch(selectedTrim = "", selectedEngine = "") {
+      const y = document.getElementById("veh-year").value.trim();
+      const mk = document.getElementById("veh-make").value.trim().toLowerCase();
+      const md = document.getElementById("veh-model").value.trim().toLowerCase();
+
+      const match = Object.values(VEHICLE_PRESETS).find(p =>
+        p.year === y &&
+        (p.make.toLowerCase() === mk || (p.make === "Chevrolet" && mk === "chevy")) &&
+        p.model.toLowerCase() === md
+      );
+
+      if (match) {
+        populateSpecSelect("veh-trim-select", "veh-trim-custom", match.trims, selectedTrim);
+        populateSpecSelect("veh-engine-select", "veh-engine-custom", match.engines, selectedEngine);
+      } else if (selectedTrim || selectedEngine) {
+        populateSpecSelect("veh-trim-select", "veh-trim-custom", selectedTrim ? [selectedTrim] : [], selectedTrim);
+        populateSpecSelect("veh-engine-select", "veh-engine-custom", selectedEngine ? [selectedEngine] : [], selectedEngine);
+      }
+    }
+
+    function populateSpecSelect(selectId, customInputId, options, selectedVal) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customInputId);
+      if (!sel || !custom) return;
+
+      const unique = Array.from(new Set(options.filter(Boolean)));
+      sel.innerHTML = `<option value="">Not Sure / Skip</option>` +
+        unique.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("") +
+        `<option value="__custom__">Custom...</option>`;
+
+      if (selectedVal && unique.includes(selectedVal)) {
+        sel.value = selectedVal;
+        custom.classList.add("hidden");
+        custom.value = "";
+      } else if (selectedVal) {
+        sel.value = "__custom__";
+        custom.classList.remove("hidden");
+        custom.value = selectedVal;
+      } else {
+        sel.value = "";
+        custom.classList.add("hidden");
+        custom.value = "";
+      }
+    }
+
+    function handleSpecSelectChange(kind) {
+      const sel = document.getElementById(`veh-${kind}-select`);
+      const custom = document.getElementById(`veh-${kind}-custom`);
+      if (sel.value === "__custom__") {
+        custom.classList.remove("hidden");
+        custom.focus();
+      } else {
+        custom.classList.add("hidden");
+      }
+    }
+
+    function showSpecsStatus(msg, tone = "info") {
+      const el = document.getElementById("specs-status");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "text-[11px] font-medium text-center px-2 py-1.5 rounded-lg " + (
+        tone === "error" ? "bg-rose-50 text-rose-700" :
+        tone === "success" ? "bg-emerald-50 text-emerald-700" :
+        "bg-sky-50 text-sky-700"
+      );
+      el.classList.remove("hidden");
+    }
+
+    async function autoLoadTrimsAndEngines() {
+      const year = document.getElementById("veh-year").value.trim();
+      const make = document.getElementById("veh-make").value.trim();
+      const model = document.getElementById("veh-model").value.trim();
+      if (!year || !make || !model) {
+        showSpecsStatus("Enter Year, Make, and Model first.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("autoload-specs-btn");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      showSpecsStatus(`Looking up factory trims & engines for ${year} ${make} ${model}...`, "info");
+
+      const systemPrompt = `You are an automotive specification database. Return the exact factory U.S. trims and engine options for the requested Year, Make, and Model. Return strictly valid JSON.`;
+      const userPrompt = `List all factory U.S. trim levels and engine options (include displacement and fuel type like Gas, Diesel, Hybrid, or Electric) for a ${year} ${make} ${model}.`;
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          trims: { type: "ARRAY", items: { type: "STRING" } },
+          engines: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["trims", "engines"]
+      };
+
+      try {
+        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        populateSpecSelect("veh-trim-select", "veh-trim-custom", data.trims || [], "");
+        populateSpecSelect("veh-engine-select", "veh-engine-custom", data.engines || [], "");
+        showSpecsStatus(`Loaded ${(data.trims || []).length} trims & ${(data.engines || []).length} engines!`, "success");
+      } catch (err) {
+        showSpecsStatus(err.message || "Could not load specs. You can type a custom trim/engine.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function saveManualVehicle() {
+      const year = document.getElementById("veh-year").value.trim();
+      const make = document.getElementById("veh-make").value.trim();
+      const model = document.getElementById("veh-model").value.trim();
+      const mileage = document.getElementById("veh-mileage").value.trim();
+
+      const trimSel = document.getElementById("veh-trim-select").value;
+      const trim = trimSel === "__custom__" ? document.getElementById("veh-trim-custom").value.trim() : trimSel;
+
+      const engSel = document.getElementById("veh-engine-select").value;
+      const engine = engSel === "__custom__" ? document.getElementById("veh-engine-custom").value.trim() : engSel;
+
+      if (!year && !make && !model) {
+        clearVehicle();
+        closeVehicleModal();
+        return;
+      }
+
+      persistVehicle({ year, make, model, trim, engine, drivetrain: "", mileage, vin: "" });
+      closeVehicleModal();
+      showToast("Vehicle saved!");
+    }
+
+    // =========================================================================
+    // SHARED UI RENDERER: URGENCY BANNER
+    // =========================================================================
+    function renderUrgencyBanner(urgency, summaryText) {
+      const u = (urgency || "soon").toLowerCase();
+      if (u === "stop") {
+        return `
+          <div class="rounded-2xl p-4 bg-rose-600 text-white shadow-sm space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+              <span class="text-xs font-extrabold uppercase tracking-wider">Pull Over / Tow Recommended</span>
+            </div>
+            <p class="text-xs text-rose-50 leading-relaxed">${escapeHtml(summaryText || "Stop driving safely as soon as possible to prevent damage or injury.")}</p>
+          </div>
+        `;
+      }
+      if (u === "safe") {
+        return `
+          <div class="rounded-2xl p-4 bg-emerald-600 text-white shadow-sm space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-200"></span>
+              <span class="text-xs font-extrabold uppercase tracking-wider">Generally Safe to Drive</span>
+            </div>
+            <p class="text-xs text-emerald-50 leading-relaxed">${escapeHtml(summaryText || "Safe for normal driving, though worth checking when convenient.")}</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="rounded-2xl p-4 bg-amber-500 text-slate-950 shadow-sm space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+            <span class="text-xs font-extrabold uppercase tracking-wider">Schedule Service Soon</span>
+          </div>
+          <p class="text-xs text-amber-950 leading-relaxed">${escapeHtml(summaryText || "Drivable for short trips, but have a trusted shop inspect it soon.")}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: OBD-II MULTI-CODE TRANSLATOR
+    // =========================================================================
+    function parseCodesFromText(raw) {
+      return raw
+        .toUpperCase()
+        .split(/[\s,+]+/)
+        .map(s => s.trim())
+        .filter(s => /^[PBCU][0-9A-F]{4}$/.test(s));
+    }
+
+    function addCodeFromInput() {
+      const input = document.getElementById("obd-input");
+      const found = parseCodesFromText(input.value);
+      if (!found.length) {
+        showToast("Type a 5-character code like P0420 first");
+        return;
+      }
+      for (const c of found) {
+        if (!state.pendingCodes.includes(c)) state.pendingCodes.push(c);
+      }
+      input.value = "";
+      renderQueuedCodes();
+    }
+
+    function removePendingCode(code) {
+      state.pendingCodes = state.pendingCodes.filter(c => c !== code);
+      renderQueuedCodes();
+    }
+
+    function renderQueuedCodes() {
+      const wrap = document.getElementById("queued-codes-wrap");
+      const btnLabel = document.getElementById("translate-btn-label");
+      if (!wrap) return;
+
+      if (!state.pendingCodes.length) {
+        wrap.classList.add("hidden");
+        wrap.classList.remove("flex");
+        wrap.innerHTML = "";
+        if (btnLabel) btnLabel.textContent = "Translate Code";
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      wrap.classList.add("flex");
+      wrap.innerHTML = state.pendingCodes.map(c => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
+          ${escapeHtml(c)}
+          <button type="button" onclick="removePendingCode('${escapeHtml(c)}')" class="text-slate-400 hover:text-rose-300 ml-0.5">&times;</button>
+        </span>
+      `).join("");
+      if (btnLabel) {
+        btnLabel.textContent = state.pendingCodes.length > 1
+          ? `Translate ${state.pendingCodes.length} Codes Together`
+          : `Translate ${state.pendingCodes[0]}`;
+      }
+    }
+
+    function quickCode(code) {
+      state.pendingCodes = [];
+      renderQueuedCodes();
+      document.getElementById("obd-input").value = code;
+      handleCodeLookup(new Event("submit"));
+    }
+
+    function quickMultiCode(codes) {
+      state.pendingCodes = [...codes];
+      document.getElementById("obd-input").value = "";
+      renderQueuedCodes();
+      handleCodeLookup(new Event("submit"));
+    }
+
+    async function handleCodeLookup(e) {
+      e.preventDefault();
+      const input = document.getElementById("obd-input");
+      const typed = parseCodesFromText(input.value);
+      const codes = Array.from(new Set([...state.pendingCodes, ...typed]));
+
+      const errBox = document.getElementById("code-error");
+      const errMsg = document.getElementById("code-error-msg");
+      const loading = document.getElementById("code-loading");
+      const resultEl = document.getElementById("code-result");
+      const btn = document.getElementById("translate-btn");
+
+      errBox.classList.add("hidden");
+      resultEl.classList.add("hidden");
+
+      if (!codes.length) {
+        errMsg.textContent = "Please enter a valid 5-character OBD-II code like P0420, P0300, or P0171.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      loading.classList.remove("hidden");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const vehCtx = getVehiclePromptContext();
+      const isMulti = codes.length > 1;
+      const systemPrompt = `You are a friendly, trustworthy automotive service advisor translating OBD-II diagnostic trouble codes into plain English for a non-car person. Never guess repair prices. Prioritize safety first, tailor causes to the exact vehicle/engine if provided, and if multiple codes are given, explain how they relate to a shared root cause. Return strictly valid JSON.`;
+      const userPrompt = `Vehicle context: ${vehCtx}
+OBD-II Code(s): ${codes.join(", ")}
+${isMulti ? "Explain the shared root cause connecting these codes together, plus a brief plain-English breakdown for each individual code." : "Translate this code into plain English."}`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING" },
+          urgency: { type: "STRING", enum: ["safe", "soon", "stop"] },
+          urgencySummary: { type: "STRING" },
+          plainEnglish: { type: "STRING" },
+          combinedRootCause: { type: "STRING" },
+          codeBreakdowns: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                code: { type: "STRING" },
+                meaning: { type: "STRING" }
+              },
+              required: ["code", "meaning"]
+            }
+          },
+          commonCauses: { type: "ARRAY", items: { type: "STRING" } },
+          safeQuickChecks: { type: "ARRAY", items: { type: "STRING" } },
+          shopQuestions: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["title", "urgency", "urgencySummary", "plainEnglish", "commonCauses", "safeQuickChecks", "shopQuestions"]
+      };
+
+      try {
+        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        data.codes = codes;
+        state.lastCodeResult = data;
+        resultEl.innerHTML = buildCodeResultHTML(data, false);
+        resultEl.classList.remove("hidden");
+      } catch (err) {
+        errMsg.textContent = err.message || "Network error while translating code.";
+        errBox.classList.remove("hidden");
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function buildCodeResultHTML(data, isSavedView = false) {
+      const codeList = data.codes || [];
+      const primaryCode = codeList[0] || "OBD-II";
+      return `
+        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap gap-1 mb-1">
+                ${codeList.map(c => `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-[11px] font-bold">${escapeHtml(c)}</span>`).join("")}
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(data.title || "OBD-II Diagnostic Summary")}</h3>
+            </div>
+            ${!isSavedView ? `
+              <button type="button" onclick="saveLastCodeReport()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold shrink-0 transition">
+                Save
+              </button>
+            ` : ""}
+          </div>
+
+          <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(data.plainEnglish || "")}</p>
+
+          ${data.combinedRootCause && codeList.length > 1 ? `
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Why These Codes Appear Together</p>
+              <p class="text-xs text-sky-950 leading-relaxed">${escapeHtml(data.combinedRootCause)}</p>
+            </div>
+          ` : ""}
+
+          ${data.codeBreakdowns?.length > 1 ? `
+            <div class="space-y-1.5">
+              <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Individual Code Breakdown</h4>
+              ${data.codeBreakdowns.map(b => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                  <span class="font-mono font-bold text-slate-900">${escapeHtml(b.code)}:</span>
+                  <span class="text-slate-600">${escapeHtml(b.meaning)}</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          <div class="space-y-1.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Most Common Causes</h4>
+            <ul class="space-y-1.5">
+              ${(data.commonCauses || []).map(c => `
+                <li class="flex items-start gap-2 text-xs text-slate-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mt-1.5 shrink-0"></span>
+                  <span>${escapeHtml(c)}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Safe Quick Checks You Can Do</h4>
+            <ul class="space-y-1.5">
+              ${(data.safeQuickChecks || []).map(c => `
+                <li class="flex items-start gap-2 text-xs text-slate-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                  <span>${escapeHtml(c)}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Smart Questions for Your Shop</h4>
+            <ul class="space-y-1.5">
+              ${(data.shopQuestions || []).map(q => `
+                <li class="flex items-start gap-2 text-xs text-slate-700">
+                  <span class="text-sky-600 font-bold">?</span>
+                  <span>${escapeHtml(q)}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+
+          ${!isSavedView ? `
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <button type="button" onclick="jumpToTsbsForCode('${escapeHtml(primaryCode)}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 hover:text-sky-700 text-xs font-bold transition">
+                Check Manufacturer TSBs / FSAs for ${escapeHtml(primaryCode)} →
+              </button>
+              <button type="button" onclick="openShopFinderModal('${escapeHtml(codeList.join(", "))} diagnostic')" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
+                Find a Top-Rated Shop Near Me →
+              </button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function saveLastCodeReport() {
+      if (!state.lastCodeResult) return;
+      const d = state.lastCodeResult;
+      const title = `${(d.codes || []).join(" + ")} — ${d.title || "Code Report"}`;
+      state.savedReports.unshift({
+        id: `rep_${Date.now()}`,
+        type: "code",
+        title,
+        urgency: d.urgency || "soon",
+        vehicle: getVehicleString() || "General Vehicle",
+        date: new Date().toLocaleDateString(),
+        data: d
+      });
+      saveReportsToStorage();
+      showToast("Saved to your reports!");
+    }
+
+    // =========================================================================
+    // TAB 2: SYMPTOM TRIAGE & FLUID LEAK COLOR GUIDE
+    // =========================================================================
+    function renderSymptomControls() {
+      const catGrid = document.getElementById("category-grid");
+      const timingWrap = document.getElementById("timing-chips");
+      if (!catGrid || !timingWrap) return;
+
+      catGrid.innerHTML = SYMPTOM_CATEGORIES.map(c => {
+        const active = state.selectedCategory === c.id;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${escapeHtml(c.id)}')"
+            class="flex items-center gap-2 p-3 rounded-xl border text-left transition ${
+              active
+                ? "bg-slate-900 text-white border-slate-900 shadow-xs"
+                : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
+            }"
+          >
+            <span class="${active ? "text-sky-400" : "text-slate-500"} shrink-0">${c.icon}</span>
+            <span class="text-xs font-bold leading-tight">${escapeHtml(c.label)}</span>
+          </button>
+        `;
+      }).join("");
+
+      timingWrap.innerHTML = TIMING_OPTIONS.map(t => {
+        const active = state.selectedTimings.has(t);
+        return `
+          <button
+            type="button"
+            onclick="toggleTiming('${escapeHtml(t)}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              active
+                ? "bg-sky-600 text-white border-sky-600"
+                : "bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200"
+            }"
+          >
+            ${escapeHtml(t)}
+          </button>
+        `;
+      }).join("");
+
+      renderFluidLeakGuide();
+    }
+
+    function renderFluidLeakGuide() {
+      const guide = document.getElementById("fluid-leak-guide");
+      const grid = document.getElementById("fluid-swatch-grid");
+      const info = document.getElementById("fluid-swatch-info");
+      if (!guide || !grid || !info) return;
+
+      if (state.selectedCategory !== "Fluid Leak") {
+        guide.classList.add("hidden");
+        state.selectedFluidColor = null;
+        return;
+      }
+
+      guide.classList.remove("hidden");
+      grid.innerHTML = FLUID_LEAK_COLORS.map(f => {
+        const selected = state.selectedFluidColor === f.id;
+        return `
+          <button
+            type="button"
+            onclick="selectFluidColor('${f.id}')"
+            class="flex items-center gap-2 p-2 rounded-xl border text-left transition ${
+              selected
+                ? "bg-white border-sky-500 ring-2 ring-sky-500/20 shadow-xs"
+                : "bg-white/70 border-slate-200 hover:bg-white"
+            }"
+          >
+            <span class="w-5 h-5 rounded-full border-2 shrink-0" style="${f.swatchStyle}"></span>
+            <span class="text-[11px] font-bold text-slate-800 leading-tight">${escapeHtml(f.label)}</span>
+          </button>
+        `;
+      }).join("");
+
+      const chosen = FLUID_LEAK_COLORS.find(f => f.id === state.selectedFluidColor);
+      if (!chosen) {
+        info.classList.add("hidden");
+        info.innerHTML = "";
+        return;
+      }
+
+      const tone = chosen.urgency === "stop"
+        ? "bg-rose-50 border-rose-200 text-rose-900"
+        : chosen.urgency === "safe"
+          ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+          : "bg-amber-50 border-amber-200 text-amber-950";
+      info.className = `rounded-xl p-2.5 border text-xs space-y-1 animate-fade-in ${tone}`;
+      info.innerHTML = `
+        <p class="font-bold">Likely Fluid: ${escapeHtml(chosen.likelyFluid)}</p>
+        <p class="text-[11px] leading-relaxed">${escapeHtml(chosen.note)}</p>
+      `;
+      info.classList.remove("hidden");
+    }
+
+    function selectFluidColor(colorId) {
+      state.selectedFluidColor = state.selectedFluidColor === colorId ? null : colorId;
+      renderFluidLeakGuide();
+    }
+
+    function selectCategory(catId) {
+      state.selectedCategory = state.selectedCategory === catId ? null : catId;
+      if (state.selectedCategory !== "Fluid Leak") {
+        state.selectedFluidColor = null;
+      }
+      renderSymptomControls();
+    }
+
+    function toggleTiming(t) {
+      if (state.selectedTimings.has(t)) {
+        state.selectedTimings.delete(t);
+      } else {
+        state.selectedTimings.add(t);
+      }
+      renderSymptomControls();
+    }
+
+    async function handleSymptomTriage(isFollowUp = false) {
+      const notes = document.getElementById("symptom-notes").value.trim();
+      const followUpInput = document.getElementById("symptom-followup-input");
+      const followUpText = isFollowUp && followUpInput ? followUpInput.value.trim() : "";
+
+      const errBox = document.getElementById("symptom-error");
+      const errMsg = document.getElementById("symptom-error-msg");
+      const loading = document.getElementById("symptom-loading");
+      const resultEl = document.getElementById("symptom-result");
+      const btn = document.getElementById("triage-btn");
+
+      errBox.classList.add("hidden");
+      if (!state.selectedCategory && !notes && !followUpText) {
+        errMsg.textContent = "Pick a symptom category or describe what you're noticing first.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      loading.classList.remove("hidden");
+      resultEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const vehCtx = getVehiclePromptContext();
+      const timings = Array.from(state.selectedTimings).join(", ") || "Not specified";
+      const chosenFluid = FLUID_LEAK_COLORS.find(f => f.id === state.selectedFluidColor);
+      const fluidLine = chosenFluid
+        ? `\nFluid leak color observed: ${chosenFluid.label} (commonly ${chosenFluid.likelyFluid})`
+        : "";
+
+      const systemPrompt = `You are a calm, helpful automotive service advisor helping a non-car person triage a car symptom. Prioritize driver safety first, explain likely causes in plain English, mention if the issue might fall under factory warranty when mileage is provided, never estimate repair prices, and write a short, clear 'Service Advisor Script' they can read or show to a mechanic. Return strictly valid JSON.`;
+      const userPrompt = `Vehicle context: ${vehCtx}
+Category: ${state.selectedCategory || "Not selected"}${fluidLine}
+When it happens: ${timings}
+Driver's description: ${notes || "None provided"}
+${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""}`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          summaryTitle: { type: "STRING" },
+          urgency: { type: "STRING", enum: ["safe", "soon", "stop"] },
+          urgencySummary: { type: "STRING" },
+          likelyCauses: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                cause: { type: "STRING" },
+                explanation: { type: "STRING" }
+              },
+              required: ["cause", "explanation"]
+            }
+          },
+          safeChecks: { type: "ARRAY", items: { type: "STRING" } },
+          advisorScript: { type: "STRING" }
+        },
+        required: ["summaryTitle", "urgency", "urgencySummary", "likelyCauses", "safeChecks", "advisorScript"]
+      };
+
+      try {
+        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        state.lastSymptomResult = data;
+        resultEl.innerHTML = buildSymptomResultHTML(data, false);
+        resultEl.classList.remove("hidden");
+      } catch (err) {
+        errMsg.textContent = err.message || "Could not complete symptom triage.";
+        errBox.classList.remove("hidden");
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function buildSymptomResultHTML(data, isSavedView = false) {
+      const scriptId = isSavedView ? "saved-advisor-script" : "live-advisor-script";
+      return `
+        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(data.summaryTitle || "Symptom Assessment")}</h3>
+            ${!isSavedView ? `
+              <button type="button" onclick="saveLastSymptomReport()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold shrink-0 transition">
+                Save
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Most Likely Causes</h4>
+            ${(data.likelyCauses || []).map(item => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-0.5">
+                <p class="text-xs font-bold text-slate-900">${escapeHtml(item.cause)}</p>
+                <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(item.explanation)}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Safe Things to Check</h4>
+            <ul class="space-y-1.5">
+              ${(data.safeChecks || []).map(c => `
+                <li class="flex items-start gap-2 text-xs text-slate-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                  <span>${escapeHtml(c)}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Service Advisor Script</h4>
+            <button type="button" onclick="copyTextById('${scriptId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">
+              Copy
+            </button>
+          </div>
+          <p id="${scriptId}" class="text-xs text-slate-200 leading-relaxed italic">"${escapeHtml(data.advisorScript || "")}"</p>
+          ${!isSavedView ? `
+            <button type="button" onclick="openShopFinderModal('${escapeHtml(data.summaryTitle || state.selectedCategory || "")}')" class="w-full mt-1 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-bold transition">
+              Find a Top-Rated Shop Near Me →
+            </button>
+          ` : ""}
+        </div>
+
+        ${!isSavedView ? `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+            <label for="symptom-followup-input" class="block text-xs font-bold text-slate-700">Want to narrow this down?</label>
+            <div class="flex gap-2">
+              <input id="symptom-followup-input" type="text" placeholder="Add another clue (e.g. only when cold, steering shakes)..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
+              <button type="button" onclick="handleSymptomTriage(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0">Refine</button>
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function saveLastSymptomReport() {
+      if (!state.lastSymptomResult) return;
+      const d = state.lastSymptomResult;
+      state.savedReports.unshift({
+        id: `rep_${Date.now()}`,
+        type: "symptom",
+        title: d.summaryTitle || state.selectedCategory || "Symptom Check",
+        urgency: d.urgency || "soon",
+        vehicle: getVehicleString() || "General Vehicle",
+        date: new Date().toLocaleDateString(),
+        data: d
+      });
+      saveReportsToStorage();
+      showToast("Saved to your reports!");
+    }
+
+    // =========================================================================
+    // TAB 3: DASHBOARD WARNING LIGHT DECODER
+    // =========================================================================
+    function filterDashLights(filter) {
+      state.lightFilter = filter;
+      ["all", "red", "amber"].forEach(f => {
+        const btn = document.getElementById(`light-filter-${f}`);
+        if (!btn) return;
+        if (f === filter) {
+          btn.className = f === "red"
+            ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition"
+            : f === "amber"
+              ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition"
+              : "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition";
+        } else {
+          btn.className = f === "red"
+            ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition"
+            : f === "amber"
+              ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition"
+              : "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+        }
+      });
+      renderDashLights();
+    }
+
+    function renderDashLights() {
+      const grid = document.getElementById("dash-lights-grid");
+      const detail = document.getElementById("dash-light-detail");
+      if (!grid) return;
+
+      const powertrain = getVehiclePowertrainType();
+      const visible = DASHBOARD_LIGHTS.filter(l => {
+        if (l.powertrainOnly === "diesel" && (powertrain === "gas" || powertrain === "electric")) {
+          return false;
+        }
+        if (state.lightFilter !== "all" && l.color !== state.lightFilter) return false;
+        return true;
+      });
+
+      if (state.selectedLightId && !visible.some(l => l.id === state.selectedLightId)) {
+        state.selectedLightId = null;
+        if (detail) { detail.innerHTML = ""; detail.classList.add("hidden"); }
+      }
+
+      grid.innerHTML = visible.map(l => {
+        const selected = state.selectedLightId === l.id;
+        const iconTone = l.color === "red"
+          ? "text-rose-600 bg-rose-50 border-rose-200"
+          : "text-amber-600 bg-amber-50 border-amber-200";
+        return `
+          <button
+            type="button"
+            onclick="selectDashLight('${l.id}')"
+            class="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl border text-center transition ${
+              selected
+                ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                : "bg-slate-50 hover:bg-white text-slate-700 border-slate-200"
+            }"
+          >
+            <div class="w-11 h-11 rounded-xl border flex items-center justify-center ${selected ? "bg-slate-800 border-slate-700 " + (l.color === "red" ? "text-rose-400" : "text-amber-400") : iconTone} ${l.blinking ? "animate-blink-warning" : ""}">
+              ${l.svg}
+            </div>
+            <span class="text-[11px] font-bold leading-tight">${escapeHtml(l.short)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectDashLight(id) {
+      const light = DASHBOARD_LIGHTS.find(l => l.id === id);
+      const detail = document.getElementById("dash-light-detail");
+      if (!light || !detail) return;
+
+      state.selectedLightId = id;
+      renderDashLights();
+
+      detail.innerHTML = `
+        <div class="space-y-3">
+          ${renderUrgencyBanner(light.urgency, light.meaning)}
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(light.name)}</h3>
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">What To Do Right Now</p>
+              <ul class="space-y-1.5">
+                ${light.actions.map(a => `
+                  <li class="flex items-start gap-2 text-xs text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mt-1.5 shrink-0"></span>
+                    <span>${escapeHtml(a)}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="triageFromDashLight('${escapeHtml(light.symptomPrompt)}')" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Triage This Light
+              </button>
+              <button type="button" onclick="openShopFinderModal('${escapeHtml(light.name)}')" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
+                Find a Shop →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      detail.classList.remove("hidden");
+      detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function triageFromDashLight(promptText) {
+      state.selectedCategory = "Warning Light";
+      document.getElementById("symptom-notes").value = promptText;
+      renderSymptomControls();
+      switchTab("symptom");
+    }
+
+    // =========================================================================
+    // TAB 4: SPECS & TSBs (NHTSA VIN-ONLY RECALLS, TSB/FSA SEARCH, MAINTENANCE)
+    // =========================================================================
+    function syncServiceTabState() {
+      const noVeh = document.getElementById("service-no-vehicle");
+      const content = document.getElementById("service-content");
+      const vinReq = document.getElementById("recalls-vin-required");
+      const vinReady = document.getElementById("recalls-vin-ready");
+      const activeVinEl = document.getElementById("recalls-active-vin");
+      const ymmLabel = document.getElementById("recalls-ymm-label");
+
+      if (!noVeh || !content) return;
+
+      if (!state.vehicle) {
+        noVeh.classList.remove("hidden");
+        content.classList.add("hidden");
+        return;
+      }
+
+      noVeh.classList.add("hidden");
+      content.classList.remove("hidden");
+
+      const hasVin = Boolean(state.vehicle.vin && state.vehicle.vin.length === 17);
+      if (vinReq && vinReady) {
+        vinReq.classList.toggle("hidden", hasVin);
+        vinReady.classList.toggle("hidden", !hasVin);
+      }
+      if (hasVin && activeVinEl) {
+        activeVinEl.textContent = state.vehicle.vin;
+      }
+      if (!hasVin && ymmLabel) {
+        ymmLabel.textContent = [state.vehicle.year, state.vehicle.make, state.vehicle.model].filter(Boolean).join(" ") || "your vehicle";
+      }
+
+      renderMaintenanceLogTab();
+    }
+
+    function switchServiceSubTab(sub) {
+      state.activeServiceSubTab = sub;
+      ["log", "specs", "recalls", "tsbs"].forEach(s => {
+        const panel = document.getElementById(`stab-${s}`);
+        const btn = document.getElementById(`stab-btn-${s}`);
+        if (panel) panel.classList.toggle("hidden", s !== sub);
+        if (btn) {
+          btn.className = s === sub
+            ? "py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition bg-slate-900 text-white shadow-xs"
+            : "py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition text-slate-600 hover:bg-slate-50";
+        }
+      });
+      if (sub === "log") renderMaintenanceLogTab();
+    }
+
+    function jumpToTsbsForCode(code) {
+      if (!state.vehicle) {
+        showToast("Set up your vehicle first to search TSBs");
+        openVehicleModal();
+        return;
+      }
+      switchTab("service");
+      switchServiceSubTab("tsbs");
+      document.getElementById("tsb-filter-input").value = code;
+      fetchGroundedBulletins();
+    }
+
+    function normalizeNhtsaMake(make) {
+      const m = (make || "").trim().toUpperCase();
+      if (m === "CHEVY") return "CHEVROLET";
+      if (m === "VW") return "VOLKSWAGEN";
+      if (m === "MERCEDES") return "MERCEDES-BENZ";
+      return m;
+    }
+
+    async function fetchNhtsaRecalls(overrideModel = null) {
+      if (!state.vehicle || !state.vehicle.vin || state.vehicle.vin.length !== 17) {
+        syncServiceTabState();
+        showToast("Enter a 17-character VIN to check active recalls");
+        return;
+      }
+
+      const loading = document.getElementById("recalls-loading");
+      const resultEl = document.getElementById("recalls-result");
+      const btn = document.getElementById("fetch-recalls-btn");
+
+      loading.classList.remove("hidden");
+      resultEl.innerHTML = "";
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const year = state.vehicle.year;
+      const make = normalizeNhtsaMake(state.vehicle.make);
+      let model = (overrideModel || state.vehicle.model || "").trim();
+
+      try {
+        let url = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}`;
+        let res = await fetch(url);
+
+        // If NHTSA rejects the model name with 400 (e.g. F-250 vs F-250 SD), resolve official model name
+        if (res.status === 400 && !overrideModel) {
+          const listRes = await fetch(`https://api.nhtsa.gov/products/vehicle/models?modelYear=${encodeURIComponent(year)}&make=${encodeURIComponent(make)}&issueType=r`);
+          if (listRes.ok) {
+            const listJson = await listRes.json();
+            const models = (listJson?.results || []).map(x => x.model).filter(Boolean);
+            const cleanTarget = model.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const matched = models.find(m => m.toLowerCase().replace(/[^a-z0-9]/g, "").includes(cleanTarget))
+              || models.find(m => cleanTarget.includes(m.toLowerCase().replace(/[^a-z0-9]/g, "")));
+
+            if (matched) {
+              model = matched;
+              url = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}`;
+              res = await fetch(url);
+            } else if (models.length) {
+              resultEl.innerHTML = `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                  <p class="text-xs font-bold text-slate-900">Select NHTSA's model listing for ${escapeHtml(year)} ${escapeHtml(make)}:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${models.slice(0, 12).map(m => `
+                      <button type="button" onclick="fetchNhtsaRecalls('${escapeHtml(m)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-xs font-semibold text-slate-700 transition">
+                        ${escapeHtml(m)}
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              `;
+              return;
+            }
+          }
+        }
+
+        if (!res.ok) throw new Error(`NHTSA returned ${res.status}`);
+        const json = await res.json();
+        const items = json?.results || [];
+
+        if (!items.length) {
+          resultEl.innerHTML = `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1">
+              <p class="font-bold">No NHTSA recalls found for ${escapeHtml(year)} ${escapeHtml(make)} ${escapeHtml(model)}</p>
+              <p class="text-[11px] text-emerald-800">Always double-check your exact VIN on NHTSA.gov for the latest open recall status.</p>
+            </div>
+          `;
+          return;
+        }
+
+        resultEl.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950">
+            <strong>Note:</strong> Showing ${items.length} campaign(s) for ${escapeHtml(year)} ${escapeHtml(make)} ${escapeHtml(model)}. Use the NHTSA.gov link above with your VIN to confirm whether each recall is still open or already completed.
+          </div>
+          ${items.map(r => `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-mono text-[10px] font-bold">${escapeHtml(r.NHTSACampaignNumber || "Recall")}</span>
+                <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(r.ReportReceivedDate || "")}</span>
+              </div>
+              <p class="text-xs font-extrabold text-slate-900">${escapeHtml(r.Component || "Safety Recall")}</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(r.Summary || "")}</p>
+              ${r.Remedy ? `<p class="text-[11px] text-slate-700 bg-slate-50 rounded-xl p-2.5 border border-slate-100"><strong class="text-slate-900">Remedy:</strong> ${escapeHtml(r.Remedy)}</p>` : ""}
+            </div>
+          `).join("")}
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800 space-y-1">
+            <p class="font-bold">Could not load NHTSA recalls</p>
+            <p class="text-[11px]">${escapeHtml(err.message)}</p>
+          </div>
+        `;
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    async function fetchGroundedBulletins() {
+      const loading = document.getElementById("tsbs-loading");
+      const resultEl = document.getElementById("tsbs-result");
+      const btn = document.getElementById("fetch-tsbs-btn");
+      const filterText = (document.getElementById("tsb-filter-input")?.value || "").trim();
+
+      // Block generic recall searches when no VIN is entered
+      const hasVin = Boolean(state.vehicle?.vin && state.vehicle.vin.length === 17);
+      if (!hasVin && /\brecalls?\b/i.test(filterText)) {
+        resultEl.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 space-y-2.5">
+            <p class="font-bold">VIN Required for Active Recalls</p>
+            <p class="text-[11px] leading-relaxed">You need to enter a 17-character VIN for it to show active recalls. Year, Make, and Model alone cannot verify which recalls apply to your specific vehicle.</p>
+            <button type="button" onclick="openVehicleModal('vin')" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              Enter My VIN
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      loading.classList.remove("hidden");
+      resultEl.innerHTML = "";
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const vehCtx = getVehiclePromptContext();
+      const systemPrompt = `You are a master automotive technician researching official manufacturer Technical Service Bulletins (TSBs), Field Service Actions (FSAs), and General Service Bulletins (GSBs) using live web search. Cite real bulletin numbers when found, explain each bulletin in plain English for a vehicle owner, and clearly state if no exact bulletin was found.`;
+      const userPrompt = `Find known manufacturer TSBs, FSAs, or GSBs for: ${vehCtx}.${filterText ? ` Focus specifically on: "${filterText}".` : " Focus on the most common powertrain, drivability, and electrical bulletins."} Summarize the top 3 to 5 relevant bulletins clearly.`;
+
+      try {
+        const { text, sources } = await callGeminiWithSearch(systemPrompt, userPrompt);
+        const formatted = escapeHtml(text || "No bulletins were returned.")
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-900">$1</strong>')
+          .replace(/\n/g, "<br />");
+
+        resultEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Manufacturer Bulletins</h4>
+              <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">Live Web Search</span>
+            </div>
+            <div class="text-xs text-slate-700 leading-relaxed space-y-1">${formatted}</div>
+            ${sources.length ? `
+              <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sources</p>
+                <div class="flex flex-col gap-1">
+                  ${sources.slice(0, 5).map(s => `
+                    <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline truncate">
+                      ${escapeHtml(s.title)}
+                    </a>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800">
+            <p class="font-bold">Could not search bulletins</p>
+            <p class="text-[11px] mt-0.5">${escapeHtml(err.message)}</p>
+          </div>
+        `;
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    async function fetchMaintenanceSpecs() {
+      const loading = document.getElementById("specs-loading");
+      const resultEl = document.getElementById("specs-result");
+      const btn = document.getElementById("fetch-specs-btn");
+
+      loading.classList.remove("hidden");
+      resultEl.innerHTML = "";
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const vehCtx = getVehiclePromptContext();
+      const hasMileage = Boolean(state.vehicle?.mileage);
+      const systemPrompt = `You are a certified automotive technician providing accurate factory maintenance specifications (fluid capacities, fluid types, torque specs, and common service intervals) for a specific vehicle and engine. Always include a brief note to verify critical torque specs with the owner's manual or factory service manual. If current mileage is provided, highlight what maintenance services are due now or coming up soon. Return strictly valid JSON.`;
+      const userPrompt = `Provide common maintenance specs for: ${vehCtx}. Include engine oil capacity & weight, coolant type & capacity, transmission fluid, lug nut torque, oil drain plug torque, and key maintenance intervals.${hasMileage ? " Also include a short mileageDueNote summarizing what maintenance is due around this mileage and whether factory powertrain/emissions warranty may still apply." : ""}`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          vehicleLabel: { type: "STRING" },
+          mileageDueNote: { type: "STRING" },
+          fluids: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                item: { type: "STRING" },
+                spec: { type: "STRING" },
+                capacity: { type: "STRING" }
+              },
+              required: ["item", "spec", "capacity"]
+            }
+          },
+          torques: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                fastener: { type: "STRING" },
+                spec: { type: "STRING" }
+              },
+              required: ["fastener", "spec"]
+            }
+          },
+          intervals: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                service: { type: "STRING" },
+                interval: { type: "STRING" }
+              },
+              required: ["service", "interval"]
+            }
+          },
+          techNote: { type: "STRING" }
+        },
+        required: ["vehicleLabel", "fluids", "torques", "intervals", "techNote"]
+      };
+
+      try {
+        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        const mileageBanner = data.mileageDueNote ? `
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Due Around ${escapeHtml(formatMileage(state.vehicle?.mileage) || "Your Mileage")}</p>
+            <p class="text-xs text-sky-950 leading-relaxed">${escapeHtml(data.mileageDueNote)}</p>
+          </div>
+        ` : "";
+
+        resultEl.innerHTML = `
+          ${mileageBanner}
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Fluid Capacities &amp; Types</h4>
+            <div class="space-y-2">
+              ${(data.fluids || []).map(f => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">${escapeHtml(f.item)}</p>
+                    <p class="text-[11px] text-slate-500">${escapeHtml(f.spec)}</p>
+                  </div>
+                  <span class="text-xs font-extrabold text-sky-700 shrink-0">${escapeHtml(f.capacity)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Common Torque Specs</h4>
+            <div class="space-y-1.5">
+              ${(data.torques || []).map(t => `
+                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0 text-xs">
+                  <span class="font-medium text-slate-700">${escapeHtml(t.fastener)}</span>
+                  <span class="font-mono font-bold text-slate-900">${escapeHtml(t.spec)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Key Maintenance Intervals</h4>
+            <div class="space-y-1.5">
+              ${(data.intervals || []).map(i => `
+                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0 text-xs">
+                  <span class="font-medium text-slate-700">${escapeHtml(i.service)}</span>
+                  <span class="font-bold text-emerald-700 text-right">${escapeHtml(i.interval)}</span>
+                </div>
+              `).join("")}
+            </div>
+            ${data.techNote ? `<p class="text-[11px] text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100">${escapeHtml(data.techNote)}</p>` : ""}
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800">
+            <p class="font-bold">Could not load common maintenance specs</p>
+            <p class="text-[11px] mt-0.5">${escapeHtml(err.message)}</p>
+          </div>
+        `;
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    // =========================================================================
+    // MAINTENANCE LOG BOOK (PER-VEHICLE TRACKING & OEM INTERVALS)
+    // =========================================================================
+    function loadMaintenanceData() {
+      try {
+        const rawLogs = localStorage.getItem(STORAGE_KEYS.MAINT_LOGS);
+        state.maintLogs = rawLogs ? JSON.parse(rawLogs) : {};
+      } catch {
+        state.maintLogs = {};
+      }
+      try {
+        const rawSched = localStorage.getItem(STORAGE_KEYS.MAINT_SCHEDULES);
+        state.maintSchedules = rawSched ? JSON.parse(rawSched) : {};
+      } catch {
+        state.maintSchedules = {};
+      }
+    }
+
+    function saveMaintenanceData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MAINT_LOGS, JSON.stringify(state.maintLogs));
+        localStorage.setItem(STORAGE_KEYS.MAINT_SCHEDULES, JSON.stringify(state.maintSchedules));
+      } catch (e) {
+        console.warn("Maintenance storage unavailable", e);
+      }
+    }
+
+    function getVehicleMaintKey() {
+      if (!state.vehicle) return null;
+      return state.vehicle.id || getVehicleString();
+    }
+
+    function getAsNeededHint(serviceName) {
+      const s = String(serviceName || "").toLowerCase();
+      if (/12v\s*battery|\bbattery\b/.test(s)) {
+        return "As needed — battery test";
+      }
+      if (/brake\s*pad|rotor|wiper/.test(s)) {
+        return "As needed — visual inspection";
+      }
+      return "";
+    }
+
+    function getMaintItemsForActiveVehicle() {
+      const key = getVehicleMaintKey();
+      const oemItems = key && Array.isArray(state.maintSchedules[key]) ? state.maintSchedules[key] : [];
+      const pt = getVehiclePowertrainType();
+
+      const filteredDefaults = DEFAULT_MAINT_ITEMS.filter(item => {
+        if (item.powertrain === "all") return true;
+        if (pt === "electric") return false;
+        if (item.powertrain === "ice") return true;
+        if (item.powertrain === "diesel") return pt === "diesel" || pt === "unknown";
+        if (item.powertrain === "gas") return pt === "gas" || pt === "unknown";
+        return true;
+      });
+
+      if (!oemItems.length) return filteredDefaults;
+
+      const merged = [...oemItems];
+      const existingNames = new Set(oemItems.map(i => i.service.toLowerCase()));
+      for (const def of filteredDefaults) {
+        if (!existingNames.has(def.service.toLowerCase())) {
+          merged.push(def);
+        }
+      }
+      return merged;
+    }
+
+    function addMonthsToDateStr(dateStr, months) {
+      if (!dateStr || !months) return "";
+      const parts = dateStr.split("-").map(Number);
+      if (parts.length !== 3) return "";
+      const dt = new Date(parts[0], parts[1] - 1 + Number(months), parts[2]);
+      return dt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return "";
+      const parts = dateStr.split("-").map(Number);
+      if (parts.length !== 3) return dateStr;
+      return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function renderMaintenanceLogTab() {
+      const key = getVehicleMaintKey();
+      if (!key) return;
+
+      const odoInput = document.getElementById("log-current-odometer");
+      const oemBadge = document.getElementById("log-oem-badge");
+      const selectEl = document.getElementById("log-service-select");
+      const dateInput = document.getElementById("log-date");
+      const mileInput = document.getElementById("log-mileage");
+      const upcomingWrap = document.getElementById("log-upcoming-section");
+      const historyWrap = document.getElementById("log-history-section");
+
+      if (!selectEl || !upcomingWrap || !historyWrap) return;
+
+      const currentOdo = parseInt(String(state.vehicle?.mileage || "").replace(/[^0-9]/g, ""), 10) || 0;
+      if (odoInput) odoInput.value = currentOdo > 0 ? currentOdo : "";
+
+      const hasOemSchedule = Array.isArray(state.maintSchedules[key]) && state.maintSchedules[key].length > 0;
+      if (oemBadge) oemBadge.classList.toggle("hidden", !hasOemSchedule);
+
+      const items = getMaintItemsForActiveVehicle();
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = items.map(item => {
+        const isAsNeeded = !item.intervalMiles || Number(item.intervalMiles) <= 0 || Boolean(item.asNeededNote);
+        const intervalLabel = isAsNeeded
+          ? "As Needed"
+          : `Every ${Number(item.intervalMiles).toLocaleString()} mi`;
+        return `<option value="${escapeHtml(item.service)}">${escapeHtml(item.service)} (${intervalLabel})</option>`;
+      }).join("") + `<option value="__custom__">+ Custom Maintenance Service...</option>`;
+
+      if (prevSelected && Array.from(selectEl.options).some(o => o.value === prevSelected)) {
+        selectEl.value = prevSelected;
+      }
+      handleLogServiceChange();
+
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split("T")[0];
+      }
+      if (mileInput && !mileInput.value && currentOdo > 0) {
+        mileInput.value = currentOdo;
+      }
+
+      const logs = Array.isArray(state.maintLogs[key]) ? [...state.maintLogs[key]] : [];
+      logs.sort((a, b) => (b.mileage - a.mileage) || (b.date || "").localeCompare(a.date || ""));
+
+      // Build latest-per-service status cards
+      const latestByService = new Map();
+      for (const entry of logs) {
+        const k = entry.service.toLowerCase();
+        if (!latestByService.has(k)) latestByService.set(k, entry);
+      }
+
+      if (latestByService.size > 0) {
+        const statusCards = Array.from(latestByService.values()).map(entry => {
+          const intervalMi = Number(entry.intervalMiles) || 0;
+          const intervalMo = Number(entry.intervalMonths) || 0;
+          const nextDueMi = intervalMi > 0 ? entry.mileage + intervalMi : 0;
+          const nextDueDate = intervalMo > 0 ? addMonthsToDateStr(entry.date, intervalMo) : "";
+          const asNeededHint = entry.asNeededNote || getAsNeededHint(entry.service);
+
+          let statusBadge = nextDueMi === 0 && !nextDueDate
+            ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">As Needed</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">Logged</span>`;
+          let progressPct = 0;
+          let barColor = "bg-emerald-500";
+          let remainingLine = nextDueMi
+            ? `Next due at ${nextDueMi.toLocaleString()} mi`
+            : (asNeededHint || "As needed — visual inspection");
+
+          if (nextDueMi > 0 && currentOdo > 0) {
+            const milesDriven = Math.max(0, currentOdo - entry.mileage);
+            const milesLeft = nextDueMi - currentOdo;
+            progressPct = Math.min(100, Math.max(4, Math.round((milesDriven / intervalMi) * 100)));
+
+            if (milesLeft <= 0) {
+              statusBadge = `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold">Overdue</span>`;
+              barColor = "bg-rose-500";
+              remainingLine = `Overdue by ${Math.abs(milesLeft).toLocaleString()} mi (due at ${nextDueMi.toLocaleString()} mi)`;
+            } else if (milesLeft <= 1000) {
+              statusBadge = `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold">Due Soon</span>`;
+              barColor = "bg-amber-500";
+              remainingLine = `Due in ${milesLeft.toLocaleString()} mi (at ${nextDueMi.toLocaleString()} mi)`;
+            } else {
+              statusBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">On Track</span>`;
+              barColor = "bg-emerald-500";
+              remainingLine = `Next due at ${nextDueMi.toLocaleString()} mi (${milesLeft.toLocaleString()} mi left)`;
+            }
+          } else if (nextDueMi > 0) {
+            remainingLine = `Next due at ${nextDueMi.toLocaleString()} mi (enter current odometer above for countdown)`;
+          }
+
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(entry.service)}</p>
+                  <p class="text-[11px] text-slate-500">Last done: ${formatDisplayDate(entry.date)} at ${Number(entry.mileage).toLocaleString()} mi</p>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <div class="space-y-1">
+                <p class="text-[11px] font-semibold text-slate-700">${escapeHtml(remainingLine)}${nextDueDate ? ` • or ${escapeHtml(nextDueDate)}` : ""}</p>
+                ${nextDueMi > 0 && currentOdo > 0 ? `
+                  <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full ${barColor} transition-all" style="width: ${progressPct}%"></div>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="flex justify-end">
+                <button type="button" onclick="prefillLogService('${escapeHtml(entry.service)}', ${intervalMi}, ${intervalMo})" class="text-[11px] font-bold text-sky-600 hover:text-sky-700">
+                  + Log Done Again
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        upcomingWrap.innerHTML = `
+          <div class="flex items-center justify-between px-1">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Next Due Tracker</h4>
+            <span class="text-[10px] font-semibold text-slate-400">${latestByService.size} tracked</span>
+          </div>
+          ${statusCards}
+        `;
+      } else {
+        upcomingWrap.innerHTML = `
+          <div class="bg-sky-50/80 border border-sky-200/80 rounded-2xl p-3.5 text-xs text-sky-950 space-y-1">
+            <p class="font-bold">Start Your Vehicle Log Book</p>
+            <p class="text-[11px] text-sky-900 leading-relaxed">Log your last oil change, tire rotation, or filter replacement above. CarSense will automatically calculate when each service is due next based on manufacturer intervals.</p>
+          </div>
+        `;
+      }
+
+      // Full chronological service history
+      if (logs.length > 0) {
+        historyWrap.innerHTML = `
+          <div class="flex items-center justify-between px-1 pt-1">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Service History (${logs.length})</h4>
+          </div>
+          <div class="space-y-2">
+            ${logs.map(entry => `
+              <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-start justify-between gap-2.5">
+                <div class="min-w-0 space-y-0.5">
+                  <p class="text-xs font-bold text-slate-900">${escapeHtml(entry.service)}</p>
+                  <p class="text-[11px] font-semibold text-sky-700">${formatDisplayDate(entry.date)} • ${Number(entry.mileage).toLocaleString()} mi</p>
+                  ${entry.notes ? `<p class="text-[11px] text-slate-500 leading-relaxed">${escapeHtml(entry.notes)}</p>` : ""}
+                </div>
+                <button type="button" onclick="deleteMaintenanceLogEntry('${entry.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete entry">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        historyWrap.innerHTML = "";
+      }
+    }
+
+    function handleLogServiceChange() {
+      const sel = document.getElementById("log-service-select");
+      const custom = document.getElementById("log-service-custom");
+      const intMiles = document.getElementById("log-interval-miles");
+      const intMonths = document.getElementById("log-interval-months");
+      if (!sel || !custom) return;
+
+      if (sel.value === "__custom__") {
+        custom.classList.remove("hidden");
+        if (intMiles) { intMiles.value = ""; intMiles.placeholder = "e.g. 7500 (or leave blank)"; }
+        if (intMonths) { intMonths.value = ""; intMonths.placeholder = "e.g. 6 (or leave blank)"; }
+        custom.focus();
+      } else {
+        custom.classList.add("hidden");
+        const items = getMaintItemsForActiveVehicle();
+        const found = items.find(i => i.service === sel.value);
+        if (found) {
+          const isAsNeeded = !found.intervalMiles || Number(found.intervalMiles) <= 0 || Boolean(found.asNeededNote);
+          if (intMiles) {
+            intMiles.value = isAsNeeded ? "" : (found.intervalMiles || "");
+            intMiles.placeholder = isAsNeeded ? "As Needed" : "e.g. 7500";
+          }
+          if (intMonths) {
+            intMonths.value = isAsNeeded ? "" : (found.intervalMonths || "");
+            intMonths.placeholder = isAsNeeded
+              ? (/battery/i.test(found.service) ? "Battery test" : "Visual inspection")
+              : "e.g. 6";
+          }
+        }
+      }
+    }
+
+    function updateOdometerFromLog() {
+      if (!state.vehicle) return;
+      const val = parseInt(document.getElementById("log-current-odometer").value, 10);
+      if (!Number.isFinite(val) || val < 0) {
+        showToast("Enter a valid mileage number");
+        return;
+      }
+      state.vehicle.mileage = String(val);
+      const idx = state.garage.findIndex(v => v.id === state.vehicle.id);
+      if (idx >= 0) state.garage[idx].mileage = String(val);
+      saveGarageState();
+      updateVehicleUI();
+      showToast(`Odometer updated to ${val.toLocaleString()} mi`);
+    }
+
+    function prefillLogService(serviceName, intervalMiles, intervalMonths) {
+      const sel = document.getElementById("log-service-select");
+      const custom = document.getElementById("log-service-custom");
+      const hasOption = Array.from(sel.options).some(o => o.value === serviceName);
+      if (hasOption) {
+        sel.value = serviceName;
+        custom.classList.add("hidden");
+      } else {
+        sel.value = "__custom__";
+        custom.classList.remove("hidden");
+        custom.value = serviceName;
+      }
+      document.getElementById("log-interval-miles").value = intervalMiles || "";
+      document.getElementById("log-interval-months").value = intervalMonths || "";
+      document.getElementById("log-date").value = new Date().toISOString().split("T")[0];
+      if (state.vehicle?.mileage) {
+        document.getElementById("log-mileage").value = state.vehicle.mileage;
+      }
+      document.getElementById("log-entry-form").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function addMaintenanceLogEntry(e) {
+      e.preventDefault();
+      const key = getVehicleMaintKey();
+      if (!key) return;
+
+      const sel = document.getElementById("log-service-select");
+      const service = sel.value === "__custom__"
+        ? document.getElementById("log-service-custom").value.trim()
+        : sel.value;
+      const date = document.getElementById("log-date").value;
+      const mileage = parseInt(document.getElementById("log-mileage").value, 10);
+      const intervalMiles = parseInt(document.getElementById("log-interval-miles").value, 10) || 0;
+      const intervalMonths = parseInt(document.getElementById("log-interval-months").value, 10) || 0;
+      const notes = document.getElementById("log-notes").value.trim();
+
+      if (!service) {
+        showToast("Enter a maintenance service name");
+        return;
+      }
+      if (!Number.isFinite(mileage) || mileage < 0) {
+        showToast("Enter the mileage when performed");
+        return;
+      }
+
+      if (!Array.isArray(state.maintLogs[key])) {
+        state.maintLogs[key] = [];
+      }
+      const matchedItem = getMaintItemsForActiveVehicle().find(i => i.service.toLowerCase() === service.toLowerCase());
+      const asNeededNote = intervalMiles === 0
+        ? (matchedItem?.asNeededNote || getAsNeededHint(service) || "As needed — visual inspection")
+        : "";
+
+      state.maintLogs[key].unshift({
+        id: `mlog_${Date.now()}`,
+        service,
+        date,
+        mileage,
+        intervalMiles,
+        intervalMonths,
+        asNeededNote,
+        notes
+      });
+      saveMaintenanceData();
+
+      // Auto-advance saved vehicle odometer if this service was done at a higher mileage
+      const savedOdo = parseInt(String(state.vehicle?.mileage || "").replace(/[^0-9]/g, ""), 10) || 0;
+      if (mileage > savedOdo && state.vehicle) {
+        state.vehicle.mileage = String(mileage);
+        const idx = state.garage.findIndex(v => v.id === state.vehicle.id);
+        if (idx >= 0) state.garage[idx].mileage = String(mileage);
+        saveGarageState();
+        updateVehicleUI();
+      } else {
+        renderMaintenanceLogTab();
+      }
+
+      document.getElementById("log-notes").value = "";
+      document.getElementById("log-service-custom").value = "";
+      showToast("Logged to Maintenance Book!");
+    }
+
+    function deleteMaintenanceLogEntry(entryId) {
+      const key = getVehicleMaintKey();
+      if (!key || !Array.isArray(state.maintLogs[key])) return;
+      state.maintLogs[key] = state.maintLogs[key].filter(e => e.id !== entryId);
+      saveMaintenanceData();
+      renderMaintenanceLogTab();
+      showToast("Maintenance entry deleted");
+    }
+
+    async function syncOemMaintenanceSchedule() {
+      const key = getVehicleMaintKey();
+      if (!key) return;
+
+      const btn = document.getElementById("sync-oem-schedule-btn");
+      const statusEl = document.getElementById("log-oem-status");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      statusEl.textContent = "Pulling factory maintenance intervals for your exact vehicle...";
+      statusEl.className = "text-[11px] font-medium text-center px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700";
+      statusEl.classList.remove("hidden");
+
+      const vehCtx = getVehiclePromptContext();
+      const systemPrompt = `You are a certified automotive technician providing official manufacturer-recommended normal-service maintenance intervals in miles and months for a specific vehicle and powertrain. Only include services that actually apply to this powertrain (e.g., no spark plugs for diesel/EV, no engine oil for EV, include diesel fuel filters only for diesel). For wear/inspection items that do not go by fixed mileage—such as Brake Pads & Rotors, Wiper Blades, and 12V Battery Replacement—always set intervalMiles to 0 and intervalMonths to 0 since they are replaced as needed based on visual inspection or battery testing. Return strictly valid JSON.`;
+      const userPrompt = `Provide 10 to 12 key factory-recommended recurring maintenance services and their exact numeric mileage and month intervals for: ${vehCtx}.`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          items: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                service: { type: "STRING" },
+                intervalMiles: { type: "INTEGER" },
+                intervalMonths: { type: "INTEGER" }
+              },
+              required: ["service", "intervalMiles", "intervalMonths"]
+            }
+          }
+        },
+        required: ["items"]
+      };
+
+      try {
+        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        if (Array.isArray(data.items) && data.items.length) {
+          state.maintSchedules[key] = data.items.map(item => {
+            const hint = getAsNeededHint(item.service);
+            if (hint) {
+              return { ...item, intervalMiles: 0, intervalMonths: 0, asNeededNote: hint };
+            }
+            return item;
+          });
+          saveMaintenanceData();
+          renderMaintenanceLogTab();
+          statusEl.textContent = `Synced ${data.items.length} manufacturer-spec intervals!`;
+          statusEl.className = "text-[11px] font-medium text-center px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700";
+        } else {
+          throw new Error("No intervals returned.");
+        }
+      } catch (err) {
+        statusEl.textContent = err.message || "Could not sync OEM intervals right now.";
+        statusEl.className = "text-[11px] font-medium text-center px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700";
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    // =========================================================================
+    // TAB 5: SAVED REPORTS & DRIVER SHOP HANDOFF SHEET
+    // =========================================================================
+    function loadSavedReports() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SAVED);
+        state.savedReports = raw ? JSON.parse(raw) : [];
+      } catch {
+        state.savedReports = [];
+      }
+      updateSavedCountBadge();
+    }
+
+    function saveReportsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(state.savedReports));
+      } catch (e) {
+        console.warn("Storage unavailable", e);
+      }
+      updateSavedCountBadge();
+      if (state.activeTab === "saved") renderSavedList();
+    }
+
+    function updateSavedCountBadge() {
+      const el = document.getElementById("header-saved-count");
+      if (el) el.textContent = state.savedReports.length;
+    }
+
+    function renderSavedList() {
+      const list = document.getElementById("saved-list");
+      if (!list) return;
+
+      if (!state.savedReports.length) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-800">No saved reports yet</p>
+            <p class="text-xs text-slate-500">Tap <strong>Save</strong> on any OBD-II code or symptom check to keep it ready for your repair shop.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.savedReports.map(rep => {
+        const dotColor = rep.urgency === "stop" ? "bg-rose-500" : rep.urgency === "safe" ? "bg-emerald-500" : "bg-amber-500";
+        return `
+          <div onclick="openSavedReport('${rep.id}')" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-sky-300 cursor-pointer transition flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${rep.type === "code" ? "OBD-II Code" : "Symptom"} • ${escapeHtml(rep.date || "")}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(rep.title)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(rep.vehicle || "")}</p>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); deleteSavedReport('${rep.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete report">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openSavedReport(id) {
+      const rep = state.savedReports.find(r => r.id === id);
+      if (!rep) return;
+      document.getElementById("modal-title").textContent = rep.title;
+      document.getElementById("modal-body").innerHTML =
+        rep.type === "code" ? buildCodeResultHTML(rep.data, true) : buildSymptomResultHTML(rep.data, true);
+      document.getElementById("detail-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      const m = document.getElementById("detail-modal");
+      if (m) m.classList.add("hidden");
+    }
+
+    function deleteSavedReport(id) {
+      state.savedReports = state.savedReports.filter(r => r.id !== id);
+      saveReportsToStorage();
+      showToast("Report deleted");
+    }
+
+    function openHandoffModal() {
+      renderHandoffPreview();
+      document.getElementById("handoff-modal").classList.remove("hidden");
+    }
+
+    function closeHandoffModal() {
+      const m = document.getElementById("handoff-modal");
+      if (m) m.classList.add("hidden");
+    }
+
+    function buildHandoffPlainText() {
+      const veh = getVehicleString() || "Not specified";
+      const vin = state.vehicle?.vin ? `VIN: ${state.vehicle.vin}` : "VIN: Not provided";
+      const mileage = formatMileage(state.vehicle?.mileage) ? `Mileage: ${formatMileage(state.vehicle.mileage)}` : "Mileage: Not provided";
+      const note = (document.getElementById("handoff-custom-note")?.value || "").trim();
+      const codes = state.savedReports.filter(r => r.type === "code");
+      const symptoms = state.savedReports.filter(r => r.type === "symptom");
+      const mKey = getVehicleMaintKey();
+      const recentMaint = (mKey && Array.isArray(state.maintLogs[mKey]) ? state.maintLogs[mKey] : []).slice(0, 4);
+
+      const lines = [
+        "CARSENSE — DRIVER SHOP HANDOFF SHEET",
+        `Date: ${new Date().toLocaleDateString()}`,
+        `Vehicle: ${veh}`,
+        vin,
+        mileage,
+        "",
+        "OBD-II CODES:"
+      ];
+
+      if (codes.length) {
+        codes.forEach(c => lines.push(`- ${c.title}`));
+      } else {
+        lines.push("- None saved");
+      }
+
+      lines.push("", "SYMPTOMS & ADVISOR NOTES:");
+      if (symptoms.length) {
+        symptoms.forEach(s => {
+          lines.push(`- ${s.title}`);
+          if (s.data?.advisorScript) lines.push(`  "${s.data.advisorScript}"`);
+        });
+      } else {
+        lines.push("- None saved");
+      }
+
+      if (recentMaint.length) {
+        lines.push("", "RECENT MAINTENANCE LOG:");
+        recentMaint.forEach(m => {
+          lines.push(`- ${m.service}: ${formatDisplayDate(m.date)} at ${Number(m.mileage).toLocaleString()} mi`);
+        });
+      }
+
+      if (note) {
+        lines.push("", `CUSTOMER NOTE: ${note}`);
+      }
+      return lines.join("\n");
+    }
+
+    function renderHandoffPreview() {
+      const box = document.getElementById("handoff-sheet-preview");
+      if (!box) return;
+
+      const veh = getVehicleString() || "No vehicle selected";
+      const vin = state.vehicle?.vin || "Not entered";
+      const mileage = formatMileage(state.vehicle?.mileage) || "Not entered";
+      const note = (document.getElementById("handoff-custom-note")?.value || "").trim();
+      const codes = state.savedReports.filter(r => r.type === "code");
+      const symptoms = state.savedReports.filter(r => r.type === "symptom");
+      const mKey = getVehicleMaintKey();
+      const recentMaint = (mKey && Array.isArray(state.maintLogs[mKey]) ? state.maintLogs[mKey] : []).slice(0, 4);
+
+      box.innerHTML = `
+        <div class="border-b border-slate-200 pb-2.5 flex items-start justify-between">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">CarSense Handoff Sheet</p>
+            <h4 class="text-sm font-extrabold text-slate-900 mt-0.5">${escapeHtml(veh)}</h4>
+            <p class="text-[11px] font-mono text-slate-500">VIN: ${escapeHtml(vin)}</p>
+            <p class="text-[11px] text-slate-500">Odometer: ${escapeHtml(mileage)}</p>
+          </div>
+          <span class="text-[11px] text-slate-400 font-medium">${new Date().toLocaleDateString()}</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Saved OBD-II Codes</p>
+          ${codes.length
+            ? codes.map(c => `<p class="text-xs font-semibold text-slate-800">• ${escapeHtml(c.title)}</p>`).join("")
+            : `<p class="text-xs text-slate-400 italic">No OBD-II codes saved yet.</p>`}
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Symptoms &amp; Advisor Script</p>
+          ${symptoms.length
+            ? symptoms.map(s => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                  <p class="text-xs font-bold text-slate-900">${escapeHtml(s.title)}</p>
+                  ${s.data?.advisorScript ? `<p class="text-[11px] text-slate-600 italic">"${escapeHtml(s.data.advisorScript)}"</p>` : ""}
+                </div>
+              `).join("")
+            : `<p class="text-xs text-slate-400 italic">No symptoms saved yet.</p>`}
+        </div>
+
+        ${recentMaint.length ? `
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Recent Maintenance Log</p>
+            ${recentMaint.map(m => `<p class="text-xs text-slate-700">• <strong>${escapeHtml(m.service)}</strong> — ${formatDisplayDate(m.date)} (${Number(m.mileage).toLocaleString()} mi)</p>`).join("")}
+          </div>
+        ` : ""}
+
+        ${note ? `
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Customer Note</p>
+            <p class="text-xs text-slate-800 mt-0.5">${escapeHtml(note)}</p>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function copyHandoffSheet() {
+      copyText(buildHandoffPlainText());
+    }
+
+    function printHandoffSheet() {
+      window.print();
+    }
+
+    // =========================================================================
+    // FIND A TOP-RATED SHOP NEAR YOU (VEHICLE-MATCHED)
+    // =========================================================================
+    function getRecommendedShopSpecialty(veh = state.vehicle) {
+      if (!veh) {
+        return {
+          label: "ASE-Certified Independent Repair Shop",
+          reason: "Set up your vehicle for brand- or engine-specific shop matching (diesel, hybrid, European, etc.)."
+        };
+      }
+      const make = (veh.make || "").toLowerCase();
+      const eng = (veh.engine || "").toLowerCase();
+      const powertrain = getVehiclePowertrainType(veh);
+
+      if (powertrain === "diesel") {
+        return {
+          label: `${veh.make || ""} Diesel Specialist or Authorized Dealer`.trim(),
+          reason: "Modern diesel engines (Power Stroke, Duramax, Cummins, DEF/SCR) need a shop with dedicated diesel diagnostics and tooling."
+        };
+      }
+      if (powertrain === "electric" || /\bhybrid\b/i.test(eng)) {
+        return {
+          label: `${veh.make || ""} Hybrid / EV Specialist or Dealer`.trim(),
+          reason: "High-voltage hybrid and EV systems require certified hybrid/EV technicians and factory scan tools."
+        };
+      }
+      if (/\b(bmw|mercedes|audi|volkswagen|vw|porsche|volvo|mini|land rover|jaguar|alfa romeo)\b/i.test(make)) {
+        return {
+          label: `${veh.make} / European Auto Specialist`,
+          reason: "European vehicles use specialized software and fasteners—a dedicated Euro shop or dealer prevents misdiagnosis."
+        };
+      }
+      if (/\b(toyota|lexus|honda|acura|subaru|mazda|nissan|infiniti|hyundai|kia|genesis)\b/i.test(make)) {
+        return {
+          label: `${veh.make} / Asian Import Specialist or Top-Rated Independent`,
+          reason: `Look for an ASE-certified ${veh.make} specialist or top-rated independent shop (or dealer if still under warranty).`
+        };
+      }
+      return {
+        label: `${veh.make || "Domestic"} Specialist, Dealer, or ASE-Certified Shop`.trim(),
+        reason: `A top-rated local shop familiar with ${[veh.year, veh.make, veh.model].filter(Boolean).join(" ")} systems.`
+      };
+    }
+
+    function openShopFinderModal(prefillIssue = "") {
+      const modal = document.getElementById("shop-modal");
+      const banner = document.getElementById("shop-vehicle-banner");
+      const issueInput = document.getElementById("shop-issue-input");
+      if (!modal || !banner) return;
+
+      const vehStr = getVehicleString();
+      const spec = getRecommendedShopSpecialty();
+
+      banner.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Best Shop Type For Your Vehicle</p>
+          ${!vehStr ? `<button type="button" onclick="closeShopFinderModal(); openVehicleModal()" class="text-[11px] font-bold text-sky-700 underline">Set Vehicle</button>` : ""}
+        </div>
+        <p class="text-xs font-extrabold text-slate-900">${escapeHtml(spec.label)}</p>
+        <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(spec.reason)}</p>
+      `;
+
+      if (issueInput) {
+        if (prefillIssue) {
+          issueInput.value = prefillIssue;
+        } else if (!issueInput.value) {
+          if (state.lastCodeResult?.codes?.length) {
+            issueInput.value = `${state.lastCodeResult.codes.join(", ")} check engine diagnostic`;
+          } else if (state.lastSymptomResult?.summaryTitle) {
+            issueInput.value = state.lastSymptomResult.summaryTitle;
+          }
+        }
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeShopFinderModal() {
+      const modal = document.getElementById("shop-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function setShopTypeFilter(type) {
+      state.shopTypeFilter = type;
+      ["any", "independent", "dealer"].forEach(t => {
+        const btn = document.getElementById(`shop-type-${t}`);
+        if (!btn) return;
+        btn.className = t === type
+          ? "py-2 px-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-white transition"
+          : "py-2 px-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      });
+    }
+
+    function useMyLocationForShops() {
+      const gpsBtn = document.getElementById("shop-gps-btn");
+      const locInput = document.getElementById("shop-location-input");
+      if (!navigator.geolocation) {
+        showToast("Location not supported — type your ZIP code");
+        return;
+      }
+
+      gpsBtn.disabled = true;
+      gpsBtn.classList.add("opacity-60");
+      showToast("Getting your location...");
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude, longitude } = pos.coords;
+            const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`);
+            const data = await res.json();
+            const city = data.city || data.locality || "";
+            const stateCode = (data.principalSubdivisionCode || "").replace(/^US-/, "") || data.principalSubdivision || "";
+            const zip = data.postcode || "";
+            locInput.value = [city, stateCode, zip].filter(Boolean).join(", ") || `${latitude.toFixed(3)}, ${longitude.toFixed(3)}`;
+            showToast("Location detected!");
+          } catch {
+            showToast("Could not resolve city — enter your ZIP code");
+          } finally {
+            gpsBtn.disabled = false;
+            gpsBtn.classList.remove("opacity-60");
+          }
+        },
+        () => {
+          gpsBtn.disabled = false;
+          gpsBtn.classList.remove("opacity-60");
+          showToast("Location blocked — type your ZIP code or City");
+        },
+        { timeout: 8000 }
+      );
+    }
+
+    async function findTopRatedShops() {
+      const loc = (document.getElementById("shop-location-input")?.value || "").trim();
+      const issue = (document.getElementById("shop-issue-input")?.value || "").trim();
+      const loading = document.getElementById("shop-loading");
+      const resultsEl = document.getElementById("shop-results");
+      const btn = document.getElementById("find-shops-btn");
+
+      if (!loc) {
+        showToast("Enter your ZIP code or City, State first");
+        document.getElementById("shop-location-input")?.focus();
+        return;
+      }
+
+      loading.classList.remove("hidden");
+      resultsEl.innerHTML = "";
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const vehCtx = getVehiclePromptContext();
+      const spec = getRecommendedShopSpecialty();
+      const typeLabel = state.shopTypeFilter === "dealer"
+        ? "authorized franchise dealerships"
+        : state.shopTypeFilter === "independent"
+          ? "top-rated independent specialist repair shops"
+          : "the best mix of highest-rated independent specialist shops and authorized dealerships";
+
+      const mapsQuery = `${spec.label} near ${loc}`;
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
+
+      const systemPrompt = `You are a helpful automotive advisor helping an everyday driver find the highest-rated, most trustworthy auto repair shops near their location that actually make sense for their specific vehicle and powertrain. Only recommend real shops found in Google Search results. Do NOT estimate or quote repair prices. Respond ONLY with a valid JSON array of 3 to 5 shop objects (no extra text before or after) using this exact structure:
+[{"name": "Shop Name", "website": "https://official-website-if-listed-on-google-or-empty-string", "rating": "4.9 stars (210 reviews)", "address": "Street address or neighborhood", "whyMatch": "Short plain-English reason they are a great match for this vehicle"}].
+Only put a URL in "website" if it is an actual website listed on Google for that shop (must start with https:// or http://). Never guess or invent a URL; leave "website" as "" if none is listed.`;
+      const userPrompt = `Find ${typeLabel} near "${loc}" for this vehicle: ${vehCtx}.
+Recommended shop specialty: ${spec.label}.
+${issue ? `Specific issue/service needed: ${issue}.` : ""}
+Return the JSON array of top 3 to 5 real shops with their Google-listed website URLs if available.`;
+
+      try {
+        const { text, sources } = await callGeminiWithSearch(systemPrompt, userPrompt);
+
+        // Try parsing structured shop JSON first
+        let shops = null;
+        try {
+          const cleaned = (text || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+          const startIdx = cleaned.indexOf("[");
+          const endIdx = cleaned.lastIndexOf("]");
+          if (startIdx !== -1 && endIdx > startIdx) {
+            const parsed = JSON.parse(cleaned.slice(startIdx, endIdx + 1));
+            if (Array.isArray(parsed) && parsed.length && parsed[0].name) {
+              shops = parsed;
+            }
+          }
+        } catch {
+          shops = null;
+        }
+
+        const mapsBannerHtml = `
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+            Open Matching Shops in Google Maps →
+          </a>
+        `;
+
+        if (shops) {
+          const shopCardsHtml = shops.map((s, idx) => {
+            let siteUrl = typeof s.website === "string" && /^https?:\/\/[^\s]+$/i.test(s.website.trim())
+              ? s.website.trim()
+              : "";
+
+            // Fallback: match grounding source by shop name if website wasn't in JSON
+            if (!siteUrl && sources.length && s.name) {
+              const nameTokens = s.name.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3);
+              const matchedSource = sources.find(src => {
+                const titleLow = (src.title || "").toLowerCase();
+                return nameTokens.length > 0 && nameTokens.every(tok => titleLow.includes(tok));
+              });
+              if (matchedSource && /^https?:\/\//i.test(matchedSource.uri)) {
+                siteUrl = matchedSource.uri;
+              }
+            }
+
+            const shopMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.address || loc}`)}`;
+            const nameHtml = siteUrl
+              ? `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-sky-700 hover:text-sky-800 underline decoration-sky-400/70 underline-offset-2 inline-flex items-center gap-1">
+                  <span>${escapeHtml(s.name)}</span>
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>
+                </a>`
+              : `<span class="text-xs font-extrabold text-slate-900">${escapeHtml(s.name)}</span>`;
+
+            return `
+              <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-baseline gap-1.5 min-w-0">
+                    <span class="text-xs font-extrabold text-slate-500 shrink-0">#${idx + 1}</span>
+                    <div class="min-w-0">${nameHtml}</div>
+                  </div>
+                  ${s.rating ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold shrink-0">${escapeHtml(s.rating)}</span>` : ""}
+                </div>
+                ${s.whyMatch ? `<p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(s.whyMatch)}</p>` : ""}
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px]">
+                  <span class="text-slate-500 truncate">${escapeHtml(s.address || loc)}</span>
+                  <a href="${shopMapLink}" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-600 hover:text-sky-700 shrink-0">Map →</a>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          resultsEl.innerHTML = `
+            ${mapsBannerHtml}
+            <div class="space-y-2.5">${shopCardsHtml}</div>
+            ${sources.length ? `
+              <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Google Search Sources</p>
+                <div class="flex flex-col gap-1">
+                  ${sources.slice(0, 6).map(s => `
+                    <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline truncate">
+                      ${escapeHtml(s.title)}
+                    </a>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          `;
+        } else {
+          // Graceful markdown fallback: convert ### headings to a single # and render [Name](URL) links
+          const formatted = escapeHtml(text || "No local shops were returned. Try the Google Maps button above.")
+            .replace(/^#{2,6}\s*/gm, "#")
+            .replace(/^#\s+(\d+)/gm, "#$1")
+            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-700 hover:text-sky-800 underline">$1</a>')
+            .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-900">$1</strong>')
+            .replace(/\n/g, "<br />");
+
+          resultsEl.innerHTML = `
+            ${mapsBannerHtml}
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Top-Rated Local Matches</h4>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">Live Search</span>
+              </div>
+              <div class="text-xs text-slate-700 leading-relaxed space-y-1">${formatted}</div>
+              ${sources.length ? `
+                <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Links &amp; Reviews</p>
+                  <div class="flex flex-col gap-1">
+                    ${sources.slice(0, 6).map(s => `
+                      <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline truncate">
+                        ${escapeHtml(s.title)}
+                      </a>
+                    `).join("")}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }
+      } catch (err) {
+        resultsEl.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800 space-y-2">
+            <p class="font-bold">Could not complete live shop search</p>
+            <p class="text-[11px]">${escapeHtml(err.message)}</p>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block font-bold text-sky-700 underline">
+              Search matching shops on Google Maps instead →
+            </a>
+          </div>
+        `;
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    // =========================================================================
+    // UTILITIES (ESCAPE, CLIPBOARD, TOAST)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function copyTextById(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      copyText(el.textContent.trim());
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied to clipboard!");
+      } catch {
+        showToast("Could not copy text");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-msg");
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
