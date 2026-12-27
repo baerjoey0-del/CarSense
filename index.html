@@ -960,12 +960,12 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
       </div>
     </div>
 
-    <!-- Find a Top-Rated Shop Modal -->
+    <!-- Find a Repair Shop Modal -->
     <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-50 w-full max-w-md max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
         <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
           <div>
-            <h3 class="text-sm font-bold">Find a Top-Rated Shop</h3>
+            <h3 class="text-sm font-bold">Find a Repair Shop</h3>
             <p class="text-[11px] text-slate-400">Matched to your specific vehicle &amp; location</p>
           </div>
           <button type="button" onclick="closeShopFinderModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
@@ -980,7 +980,7 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
 
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
             <div class="space-y-1.5">
-              <label for="shop-location-input" class="block text-[11px] font-bold text-slate-700">Your ZIP Code or City, State</label>
+              <label for="shop-location-input" class="block text-[11px] font-bold text-slate-700">Your ZIP Code or City, State</label><p class="text-[11px] text-slate-500">Tavily searches by area, make and service. Leave out personal details.</p>
               <div class="flex gap-2">
                 <input
                   id="shop-location-input"
@@ -1013,7 +1013,7 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
             <div class="space-y-1.5">
               <label for="shop-issue-input" class="block text-[11px] font-bold text-slate-700">Issue or Service Needed <span class="font-normal text-slate-400">(Optional)</span></label>
               <input
-                id="shop-issue-input"
+                id="shop-issue-input" maxlength="70"
                 type="text"
                 placeholder="e.g. P0420 check engine, diesel DEF, brakes, coolant leak"
                 class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
@@ -1027,13 +1027,13 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
               class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5"
             >
               <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
-              <span>Find Highest-Rated Shops Near Me</span>
+              <span>Find Repair Shops Near Me</span>
             </button>
           </div>
 
           <div id="shop-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
             <div class="w-8 h-8 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
-            <p class="text-xs font-semibold text-slate-700">Searching top-rated shops matched to your vehicle...</p>
+            <p class="text-xs font-semibold text-slate-700">Searching for repair shops matched to your vehicle...</p>
           </div>
 
           <div id="shop-results" class="space-y-3"></div>
@@ -1163,26 +1163,168 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
       switchTab("home");
     }
 
-    async function requestCarSense(task, prompt, media) {
-      if (location.protocol === "file:") {
-        throw new Error("Open the deployed CarSense website to use AI features.");
-      }
-      const vehicle = state.vehicle;
-      let response;
-      try {
-        response = await fetch("/api/gemini", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({task, prompt, media, lang: prefs.lang})
-        });
-      } catch {
-        throw new Error("Unable to reach CarSense. Check your connection and retry.");
-      }
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data) throw new Error(data?.error || "CarSense service unavailable ("+response.status+"). Try again later.");
-      if (vehicle !== state.vehicle) throw new Error("Vehicle changed. Try again with the current vehicle.");
-      return data;
-    }
+// Keep only generic lookup results on disk. No recordings, location, or driver stories.
+const CACHE='carsense.answers.v1', USE='carsense.usage.v1', PAUSE='carsense.paused';
+const pending=new Map(), recent=new Map(), cooldown={}, limits={ai:30,search:8};
+let cacheEpoch=0, paused=false, memoryUse;
+try{paused=localStorage.getItem(PAUSE)==='true'}catch{}
+function putLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+function usageToday(){
+ const day=new Date().toISOString().slice(0,10);
+ const u=memoryUse?.unsaved ? memoryUse : readLocal(USE,memoryUse);
+ return u?.day===day?u:{day,ai:0,search:0,local:0,hits:0,tokens:0,features:{}};
+}
+function countUse(task,events){
+ const u=usageToday(), feature=u.features[task]??={ai:0,search:0,local:0,hits:0,tokens:0};
+ for(const key of ['ai','search','local','hits','tokens']){
+   const n=Number(events[key])||0;u[key]+=n;feature[key]+=n;
+ }
+ if(events.model)u.model=events.model;
+ u.unsaved=false;memoryUse=u;u.unsaved=!putLocal(USE,u);
+}
+function savingsPage(){
+ const u=usageToday(), labels={codes:T('Codes','Códigos'),symptoms:T('Symptoms','Síntomas'),options:T('Vehicle','Vehículo'),plan:T('Planning','Plan'),inspect:T('Media','Archivos'),references:T('Manuals','Manuales'),shops:T('Shops','Talleres'),bulletins:T('Bulletins','Boletines'),schedule:T('Service','Servicio')};
+ mount(pageTitle(T('Usage & offline tools','Uso y herramientas locales'))+
+ panel(`<h3>${T('Today on this device','Hoy en este dispositivo')}</h3>
+ <small>${T('Resets at midnight UTC. Counts attempts, including retries. Other users share the provider limits.','Se reinicia a medianoche UTC. Incluye reintentos. Los límites del proveedor se comparten.')}</small>
+ ${['ai','search'].map(k=>`<div class="row between"><b>${k==='ai'?'Gemini':T('Web searches','Búsquedas')}</b><b>${u[k]} / ${limits[k]}</b></div><progress style="width:100%;accent-color:#0284c7" value="${u[k]}" max="${limits[k]}"></progress>`).join('')}
+ ${note(`<b>${u.local} ${T('built-in answers','respuestas locales')} · ${u.hits} ${T('reused','reutilizadas')}</b>${T('These used no online requests.','Sin solicitudes en línea.')}`)}
+ ${Object.entries(u.features).map(([k,v])=>`<div class="row between"><b>${labels[k]||''}</b><small>AI ${v.ai} · Web ${v.search} · ${T('Free saves','Ahorro')} ${v.local+v.hits}</small></div>`).join('')}
+ <small>${T('Reported tokens','Tokens reportados')}: ${u.tokens} ${esc(u.model||'')}</small>`)+
+ panel(`<h3>${T('Save requests','Ahorrar solicitudes')}</h3>
+ <p>${T('Common codes work locally. Repeat lookups can reuse results for up to 24 hours. Photos and recordings are never cached.','Códigos comunes sin conexión. Reutilizamos resultados hasta 24 horas. No guardamos fotos ni grabaciones en la caché.')}</p>
+ ${btn(paused?T('Resume AI and search','Reanudar IA y búsqueda'):T('Pause AI and search','Pausar IA y búsqueda'),'toggleOnline()','wide primary')}
+ ${btn(T('Clear lookup cache','Borrar caché de consultas'),'clearAnswers()','wide')}
+ <small>${T('This leaves saved reports and maintenance records intact. VIN decoding, recalls and external links use separate services.','Tus informes y registros se conservan. El VIN, las campañas y los enlaces usan otros servicios.')}</small>`)+
+ note(T('Free AI inputs may be reviewed by Google. Keep personal details out of descriptions and uploads. Web searches use Tavily.','Google puede revisar datos de la IA gratuita. Evita datos personales en textos y archivos. Las búsquedas usan Tavily.')));
+}
+function toggleOnline(){paused=!paused;putLocal(PAUSE,paused);savingsPage()}
+function clearAnswers(){cacheEpoch++;recent.clear();putLocal(CACHE,[]);showToast(T('Lookup cache cleared','Caché borrada'))}
+function modelQuery(){
+ const v=state.vehicle||{};return [v.year,v.make,v.model,v.engine].filter(Boolean).join(' ').slice(0,145)
+}
+function cleanQuery(s){return s.replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,'[VIN]').replace(/\S+@\S+\.\S+/g,'[email]').replace(/\b\d{3}[-. ]?\d{3}[-. ]?\d{4}\b/g,'[phone]').trim()}
+async function requestCarSense(task, prompt, media){
+ const vehicle=state.vehicle, lang=prefs.lang, epoch=cacheEpoch;
+ const kind=['references','shops','bulletins'].includes(task)?'search':'ai';
+ prompt=cleanQuery(prompt);
+ const raw=JSON.stringify([task,scopeKey(),lang,prompt]);
+ const digest=globalThis.crypto?.subtle&&!media?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))).join('.') : null;
+ const disk=digest&&['codes','options','schedule','bulletins','references'].includes(task);
+ const key=digest||raw;
+ const valid=()=>vehicle===state.vehicle&&lang===prefs.lang&&epoch===cacheEpoch;
+ const copy=value=>{
+   if(!valid())throw Error(T('Selection changed. Try again.','La selección cambió. Inténtalo de nuevo.'));
+   return JSON.parse(JSON.stringify(value));
+ };
+ if(!media){
+   const found=recent.get(key)||(disk&&readLocal(CACHE,[]).find(r=>r.key===key));
+   if(found?.expires>Date.now()){
+     countUse(task,{hits:1});showToast(T('Reused a recent result','Resultado reutilizado'));return copy(found.value)
+   }
+   if(pending.has(key)){const value=await pending.get(key);countUse(task,{hits:1});return copy(value)}
+ }
+ const available=limits[kind]-usageToday()[kind];
+ if(paused||navigator.onLine===false||!valid())throw Error(T('Online tools paused or offline.','Herramientas pausadas o sin conexión.'));
+ if(available<1||cooldown[kind]>Date.now())throw Error(T('Request limit reached. Try later or use local tools.','Límite alcanzado. Inténtalo más tarde o usa herramientas locales.'));
+ const reserved=kind==='ai'?Math.min(available,2):1;
+ countUse(task,{[kind]:reserved});
+ const call=async()=>{
+   let response;
+   try{response=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,prompt,media,lang,allowRetry:available>1})})}
+   catch{countUse(task,{[kind]:1-reserved});throw Error(T('Check your connection and try later.','Revisa tu conexión.'))}
+   const meta=JSON.parse(response.headers?.get('X-CarSense-Usage')||'null');
+   countUse(task,{[kind]:(meta?.[kind]??1)-reserved,tokens:meta?.tokens,model:meta?.model});
+   if(response.status===429)cooldown[kind]=Date.now()+1000*(Number(response.headers?.get('Retry-After'))||90);
+   const value=await response.json().catch(()=>null);
+   if(!response.ok||!value)throw Error(value?.error||T('Service unavailable.','Servicio no disponible.'));
+   if(!media&&valid()){
+     const record={key,value,expires:Date.now()+(disk?86400000:900000)};
+     if(recent.size>=24)recent.delete(recent.keys().next().value);
+     recent.set(key,record);
+     if(disk)putLocal(CACHE,[record,...readLocal(CACHE,[]).filter(r=>r.expires>Date.now()&&r.key!==key)].slice(0,24));
+   }
+   return value;
+ };
+ const wait=call();if(!media)pending.set(key,wait);
+ try{return copy(await wait)}finally{if(!media)pending.delete(key)}
+}
+
+
+// Generic OBD-II meanings. The code identifies a monitor, not a failed part.
+function builtIn(c){
+ const bank=T('Bank ','Banco ')+(['P0430','P0174','P0175'].includes(c)?2:1);
+ const clue=(en,sp,a,b,q,r)=>({meaning:T(en,sp),possible:T(a,b),question:T(q,r)});
+ if(/^P03(0\d|1[012])$/.test(c)){
+   const n=Number(c.slice(-2));
+   return clue(n?'Misfire detected in cylinder '+n:'Random or multiple misfires detected',n?'Falla de combustión en el cilindro '+n:'Fallas de combustión aleatorias o múltiples',
+    'Ignition, fuel delivery or compression could each cause a misfire.','Podría ser encendido, combustible o compresión.',
+    'Which cylinders counted misfires and under what conditions?','¿Qué cilindros registraron fallas y en qué condiciones?')
+ }
+ if(['P0420','P0430'].includes(c))return clue(bank+' · The exhaust catalyst monitor measured lower efficiency than expected.',bank+' · El monitor del catalizador detectó eficiencia baja.',
+ 'Exhaust leaks, mixture problems or catalyst wear.','Fuga de escape, mezcla incorrecta o desgaste del catalizador.',
+ 'Were exhaust leaks, misfires and oxygen sensor readings checked before quoting a converter?','¿Se revisaron fugas, fallas de combustión y lecturas de oxígeno antes de cotizar un catalizador?');
+ if(['P0171','P0172','P0174','P0175'].includes(c)){
+  const lean=['P0171','P0174'].includes(c);
+  return clue(bank+(lean?' · Mixture appears lean (too much air for the fuel).':' · Mixture appears rich (too much fuel for the air).'),bank+(lean?' · Mezcla pobre, con exceso de aire.':' · Mezcla rica, con exceso de combustible.'),
+    'Air measurement or fuel delivery could affect the mixture.','Puede influir la medición del aire o el suministro de combustible.',
+    'What do fuel corrections show at different engine speeds?','¿Cómo cambia la corrección de combustible con las revoluciones?')
+ }
+ const vapor={P0440:['System fault','Falla del sistema'],P0441:['Incorrect purge flow','Flujo de purga incorrecto'],P0442:['Small leak','Fuga pequeña'],P0446:['Vent control circuit','Circuito de ventilación'],P0449:['Vent valve circuit','Circuito de válvula de ventilación'],P0455:['Large leak indication','Indicación de fuga grande'],P0456:['Very small leak','Fuga muy pequeña']}[c];
+ if(vapor)return clue('Fuel vapor control · '+vapor[0],'Control de vapores · '+vapor[1],
+ 'Sealing, valve operation or an electrical problem.','Sellado, funcionamiento de válvulas o un problema eléctrico.',
+ 'Which test distinguishes a vapor leak from a valve or wiring fault?','¿Qué prueba distingue una fuga de una falla de válvula o cableado?');
+ if(['P0401','P0402'].includes(c))return clue('Exhaust gas recirculation flow is '+(c==='P0401'?'low':'high'),'Flujo de recirculación de escape '+(c==='P0401'?'bajo':'alto'),
+ 'Flow control or measurement.','Control o medición del flujo.','Does measured flow match the commanded flow?','¿El flujo medido coincide con el solicitado?');
+ if(c==='P20EE')return clue('The SCR exhaust system measured low nitrogen oxide conversion on bank 1.','El sistema SCR detectó baja conversión de óxidos de nitrógeno en el banco 1.',
+ 'Fluid dosing, temperature, sensor readings or catalyst performance.','Dosificación, temperatura, lecturas de sensores o catalizador.',
+ 'How did you verify NOx readings and dosing before recommending parts?','¿Cómo verificaron las lecturas de NOx y la dosificación antes de recomendar piezas?');
+ if(c==='P0700')return clue('The transmission controller reported a problem.','El controlador de transmisión informó de un problema.',
+ 'A more specific code may be stored in the transmission module.','Puede haber un código más específico en el módulo.',
+ 'Can you read the transmission module and show me the underlying codes?','¿Pueden leer el módulo de transmisión y mostrarme sus códigos?');
+ if(c==='P0562')return clue('The vehicle recorded low system voltage.','Se registró voltaje bajo.',
+ 'Battery condition, charging or connections.','Batería, carga o conexiones.',
+ 'What did the battery and charging tests show?','¿Qué mostraron las pruebas de batería y carga?');
+ if(['P0117','P0118','P0128'].includes(c))return clue(c==='P0128'?'Coolant stayed cooler than expected.':'Coolant sensor signal is '+(c==='P0117'?'low.':'high.'),c==='P0128'?'Refrigerante más frío de lo esperado.':'Señal del sensor de refrigerante '+(c==='P0117'?'baja.':'alta.'),
+ 'Temperature measurement or cooling system operation.','Medición de temperatura o sistema de enfriamiento.',
+ 'How did you verify actual temperature against the sensor reading?','¿Cómo compararon la temperatura real con la lectura del sensor?');
+ if(c==='P0101')return clue('The airflow reading is outside the expected range.','La lectura del flujo de aire está fuera de rango.',
+ 'Intake airflow or sensor signal.','Flujo de admisión o señal del sensor.',
+ 'How did you rule out intake leaks or restrictions?','¿Cómo descartaron fugas u obstrucciones en la admisión?');
+ return null;
+}
+const stopNotice=()=>T('Pull over safely, switch off and get professional help. Do not restart or try to reproduce the issue. If there is fire or immediate danger, move away and call emergency services.','Detente en un lugar seguro, apaga el vehículo y pide ayuda profesional. No reinicies ni repitas la falla. Si hay fuego o peligro inmediato, aléjate y llama a emergencias.');
+async function explainCodes(codes,prompt,force){
+ const clues=codes.map(builtIn), unknown=clues.some(v=>!v);
+ let reason='';
+ if(unknown||force){
+   try{return await requestCarSense('codes',prompt)}catch(e){reason=e.message}
+ }
+ countUse('codes',{local:1});
+ const entries=clues.filter(Boolean);
+ const each=codes.map((code,i)=>({code,meaning:clues[i]?.meaning||T('Outside the built-in list. Verify with the manufacturer.','Fuera de la lista. Confirma con el fabricante.')}));
+ const unique=key=>[...new Set(entries.map(x=>x[key]))];
+ return {local:true,reason,title:T('Built-in code guide','Guía de códigos local'),urgency:'soon',
+ urgencySummary:T('Arrange a professional check promptly. A code alone cannot establish safety. For a flashing light, smoke, fuel odor, overheating, brake or steering trouble, stop safely and call for help.','Pide una revisión profesional pronto. El código no determina la seguridad. Si hay luz intermitente, humo, olor a combustible, sobrecalentamiento o problemas de frenos o dirección, detente de forma segura y pide ayuda.'),
+ plainEnglish:each.length===1?each[0].meaning:T('Here is what each monitor reported.','Esto registró cada monitor.'),
+ combinedRootCause:T('These may be separate issues. Ask which code appeared first and whether they occurred together.','Pueden ser problemas distintos. Pregunta cuál apareció primero y si ocurrieron juntos.'),
+ codeBreakdowns:each,commonCauses:entries.length?unique('possible'):[T('The manufacturer’s code definition is needed.','Hace falta la definición del fabricante.')],
+ safeQuickChecks:[T('While parked, save the scanner screen and note any warning lights. Leave the codes stored for the technician.','Con el auto estacionado, guarda la pantalla del escáner y anota los testigos. Conserva los códigos para el técnico.')],
+ shopQuestions:[...unique('question'),...(unknown?[T('What does the factory service information say for these codes?','¿Qué dice la información del fabricante sobre estos códigos?')]:[])]};
+}
+async function symptomGuide(prompt){
+ const urgent=['Brakes','Steering','Overheating','Smoke or Smell'].includes(state.selectedCategory)||state.selectedCategory==='Warning Light'&&interview[0]?.i===1||
+ /brak(e|ing)|steer|overheat|smoke|on fire|flashing|blinking|oil pressure|fuel (leak|smell|odor)|smell.{0,14}(gas|fuel)|freno|direcci[oó]n|sobrecal|humo|incendio|parpade|presi[oó]n de aceite|olor.{0,12}(gasolina|combustible)/i.test(prompt.split('Category:').slice(1).join(' '));
+ let why='';
+ if(!urgent)try{return await requestCarSense('symptoms',prompt)}catch(e){why=e.message}
+ countUse('symptoms',{local:1});
+ return {summaryTitle:T('Built-in safety guide','Guía local de seguridad'),urgency:urgent?'stop':'soon',
+ urgencySummary:urgent?stopNotice():why+' '+T('The risk is unknown. If unsure, stop safely and seek professional help.','El riesgo es desconocido. Ante la duda detente en un lugar seguro y pide ayuda.'),
+ likelyCauses:[{cause:T('Professional assessment needed','Se requiere una revisión profesional'),explanation:T('Several systems may cause similar symptoms.','Varios sistemas pueden producir síntomas similares.')}],
+ safeChecks:[T('Only once safe, note when it started and any warning lights. Do not recreate the problem.','Cuando estés a salvo, anota cuándo empezó y los testigos. No reproduzcas la falla.')],
+ advisorScript:T('Can you help arrange a safe inspection and explain which tests will identify the problem?','¿Pueden organizar una inspección segura y explicar qué pruebas identificarán el problema?')};
+}
+
 
     // =========================================================================
     // VEHICLE, GARAGE & POWERTRAIN HELPERS
@@ -1873,7 +2015,7 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
       handleCodeLookup(new Event("submit"));
     }
 
-    async function handleCodeLookup(e) {
+    async function handleCodeLookup(e,force=false) {
       e.preventDefault();
       const input = document.getElementById("obd-input");
       const typed = parseCodesFromText(input.value);
@@ -1906,7 +2048,7 @@ OBD-II Code(s): ${codes.join(", ")}
 ${isMulti ? "Explain whether these codes could be related without assuming a common fault, plus a brief plain-English breakdown for each individual code." : "Translate this code into plain English."}`;
 
       try {
-        const requestedFor=scopeKey();const data = await requestCarSense("codes", userPrompt);if(requestedFor!==scopeKey())return;
+        const requestedFor=scopeKey();const data = await explainCodes(codes,userPrompt,force);if(requestedFor!==scopeKey())return;
         data.codes = codes;
         state.lastCodeResult = data;
         resultEl.innerHTML = buildCodeResultHTML(data, false);
@@ -1924,7 +2066,7 @@ ${isMulti ? "Explain whether these codes could be related without assuming a com
     function buildCodeResultHTML(data, isSavedView = false) {
       const codeList = data.codes || [];
       const primaryCode = codeList[0] || "OBD-II";
-      return `
+      return `${data.local&&!isSavedView?`<div class="cs">${data.reason?note(esc(data.reason)):btn(T("Ask AI for vehicle details","Consultar detalles con IA"),"handleCodeLookup(event,true)","wide")}</div>`:""}
         ${renderUrgencyBanner(data.urgency, data.urgencySummary)}${adviceBox(data,isSavedView)}
 
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
@@ -2005,7 +2147,7 @@ ${isMulti ? "Explain whether these codes could be related without assuming a com
                 Check Manufacturer Service bulletins for ${escapeHtml(primaryCode)} →
               </button>
               <button type="button" data-arg="${escapeHtml(codeList.join(", "))} diagnostic" onclick="openShopFinderModal(this.dataset.arg)" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
-                Find a Top-Rated Shop Near Me →
+                Find a Repair Shop Near Me →
               </button>
             </div>
           ` : ""}
@@ -2190,11 +2332,8 @@ Driver's description: ${notes || "None provided"}
 ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""}`;
 
       try {
-        const requestedFor=scopeKey();const data = await requestCarSense("symptoms", userPrompt);if(requestedFor!==scopeKey())return;
+        const requestedFor=scopeKey();const data = await symptomGuide(userPrompt);if(requestedFor!==scopeKey())return;
         data.context=[notes,guided,timings==='Not specified'?'':timings,followUpText].filter(Boolean).join(" · ");
-        if(['Brakes','Steering','Overheating','Smoke or Smell'].includes(state.selectedCategory)||state.selectedCategory==='Warning Light'&&interview[0]?.i===1){
-          data.urgency="stop";data.urgencySummary=T("Stop somewhere safe and get professional help. Do not try to reproduce this symptom.","Detente en un lugar seguro y pide ayuda profesional. No repitas la falla.");
-        }
         data.followups=followUpText; state.lastSymptomResult = data;
         resultEl.innerHTML = buildSymptomResultHTML(data, false);
         resultEl.classList.remove("hidden");
@@ -2256,7 +2395,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           <p id="${scriptId}" class="text-xs text-slate-200 leading-relaxed italic">"${escapeHtml(data.advisorScript || "")}"</p>
           ${!isSavedView ? `
             <button type="button" data-arg="${escapeHtml(data.summaryTitle || state.selectedCategory || "")}" onclick="openShopFinderModal(this.dataset.arg)" class="w-full mt-1 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-bold transition">
-              Find a Top-Rated Shop Near Me →
+              Find a Repair Shop Near Me →
             </button>
           ` : ""}
         </div>
@@ -2606,10 +2745,10 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
 
       const vehCtx = getVehiclePromptContext();
 
-      const userPrompt = `Find known manufacturer TSBs, FSAs, or GSBs for: ${vehCtx}.${filterText ? ` Focus specifically on: "${filterText}".` : " Focus on the most common powertrain, drivability, and electrical bulletins."} Summarize the top 3 to 5 relevant bulletins clearly.`;
-
+      const userPrompt = cleanQuery(modelQuery()+' manufacturer technical service bulletin '+filterText).slice(0,280);
+      const current=scopeKey();
       try {
-        const { text, sources } = await requestCarSense("bulletins", userPrompt);
+        const { text, sources } = await requestCarSense("bulletins", userPrompt);if(current!==scopeKey())return;
         const formatted = escapeHtml(text || "No bulletins were returned.")
           .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-900">$1</strong>')
           .replace(/\n/g, "<br />");
@@ -2618,7 +2757,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Manufacturer Bulletins</h4>
-              <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">Live Web Search</span>
+              <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">NHTSA · Tavily</span>
             </div>
             <div class="text-xs text-slate-700 leading-relaxed space-y-1">${formatted}</div>
             ${sources.length ? `
@@ -2638,7 +2777,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       } catch (err) {
         resultEl.innerHTML = `
           <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800">
-            <p class="font-bold">Could not search bulletins</p>
+            <p class="font-bold">Could not search bulletins</p>${link(T("Search NHTSA","Buscar en NHTSA"),queryUrl("site:nhtsa.gov "+userPrompt))}
             <p class="text-[11px] mt-0.5">${escapeHtml(err.message)}</p>
           </div>
         `;
@@ -2663,9 +2802,9 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       const hasMileage = Boolean(state.vehicle?.mileage);
 
       try {
-        const requestedFor=scopeKey();const result=await requestCarSense("references","Find service specifications and maintenance manuals for "+vehCtx);if(requestedFor!==scopeKey())return;
+        const requestedFor=scopeKey();const result=await requestCarSense("references",modelQuery()+" official owner manual maintenance schedule manufacturer PDF");if(requestedFor!==scopeKey())return;
         resultEl.innerHTML='<div class="cs panel">'+referenceHTML(result)+'</div>';
-      } catch(err){ resultEl.textContent=err.message; }
+      } catch(err){ resultEl.innerHTML=`<div class="cs panel">${esc(err.message)}${manualLink()}</div>`; }
       finally { btn.disabled=false;btn.classList.remove("opacity-60");loading.classList.add("hidden"); }
     }
 
@@ -3457,150 +3596,17 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       btn.disabled = true;
       btn.classList.add("opacity-60");
 
-      const vehCtx = getVehiclePromptContext();
-      const spec = getRecommendedShopSpecialty();
-      const typeLabel = state.shopTypeFilter === "dealer"
-        ? "authorized franchise dealerships"
-        : state.shopTypeFilter === "independent"
-          ? "top-rated independent specialist repair shops"
-          : "the best mix of highest-rated independent specialist shops and authorized dealerships";
-
-      const mapsQuery = `${spec.label} near ${loc}`;
-      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
-
-      const userPrompt = `Find ${typeLabel} near "${loc}" for this vehicle: ${vehCtx}.
-Recommended shop specialty: ${spec.label}.
-${issue ? `Specific issue/service needed: ${issue}.` : ""}
-Return the JSON array of top 3 to 5 real shops with their Google-listed website URLs if available.`;
-
+      const type=state.shopTypeFilter==='dealer'?'dealership service':state.shopTypeFilter==='independent'?'independent auto repair':'auto repair shops';
+      const query=cleanQuery([state.vehicle?.make,type,issue.slice(0,70),'near',loc.slice(0,85)].filter(Boolean).join(' ')).slice(0,275);
+      const maps=link(T('Search Google Maps','Buscar en Google Maps'),'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query));
+      const current=scopeKey();
       try {
-        const { text, sources } = await requestCarSense("shops", userPrompt);
-
-        // Try parsing structured shop JSON first
-        let shops = null;
-        try {
-          const cleaned = (text || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
-          const startIdx = cleaned.indexOf("[");
-          const endIdx = cleaned.lastIndexOf("]");
-          if (startIdx !== -1 && endIdx > startIdx) {
-            const parsed = JSON.parse(cleaned.slice(startIdx, endIdx + 1));
-            if (Array.isArray(parsed) && parsed.length && parsed[0].name) {
-              shops = parsed;
-            }
-          }
-        } catch {
-          shops = null;
-        }
-
-        const mapsBannerHtml = `
-          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
-            Open Matching Shops in Google Maps →
-          </a>
-        `;
-
-        if (shops) {
-          const shopCardsHtml = shops.map((s, idx) => {
-            let siteUrl = typeof s.website === "string" && /^https?:\/\/[^\s]+$/i.test(s.website.trim())
-              ? s.website.trim()
-              : "";
-
-            // Fallback: match grounding source by shop name if website wasn't in JSON
-            if (!siteUrl && sources.length && s.name) {
-              const nameTokens = s.name.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3);
-              const matchedSource = sources.find(src => {
-                const titleLow = (src.title || "").toLowerCase();
-                return nameTokens.length > 0 && nameTokens.every(tok => titleLow.includes(tok));
-              });
-              if (matchedSource && /^https?:\/\//i.test(matchedSource.uri)) {
-                siteUrl = matchedSource.uri;
-              }
-            }
-
-            const shopMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.address || loc}`)}`;
-            const nameHtml = siteUrl
-              ? `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-sky-700 hover:text-sky-800 underline decoration-sky-400/70 underline-offset-2 inline-flex items-center gap-1">
-                  <span>${escapeHtml(s.name)}</span>
-                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>
-                </a>`
-              : `<span class="text-xs font-extrabold text-slate-900">${escapeHtml(s.name)}</span>`;
-
-            return `
-              <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="flex items-baseline gap-1.5 min-w-0">
-                    <span class="text-xs font-extrabold text-slate-500 shrink-0">#${idx + 1}</span>
-                    <div class="min-w-0">${nameHtml}</div>
-                  </div>
-                  ${s.rating ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold shrink-0">${escapeHtml(s.rating)}</span>` : ""}
-                </div>
-                ${s.whyMatch ? `<p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(s.whyMatch)}</p>` : ""}
-                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px]">
-                  <span class="text-slate-500 truncate">${escapeHtml(s.address || loc)}</span>
-                  <a href="${shopMapLink}" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-600 hover:text-sky-700 shrink-0">Map →</a>
-                </div>
-              </div>
-            `;
-          }).join("");
-
-          resultsEl.innerHTML = `
-            ${mapsBannerHtml}
-            <div class="space-y-2.5">${shopCardsHtml}</div>
-            ${sources.length ? `
-              <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Google Search Sources</p>
-                <div class="flex flex-col gap-1">
-                  ${sources.slice(0, 6).map(s => `
-                    <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline truncate">
-                      ${escapeHtml(s.title)}
-                    </a>
-                  `).join("")}
-                </div>
-              </div>
-            ` : ""}
-          `;
-        } else {
-          // Graceful markdown fallback: convert ### headings to a single # and render [Name](URL) links
-          const formatted = escapeHtml(text || "No local shops were returned. Try the Google Maps button above.")
-            .replace(/^#{2,6}\s*/gm, "#")
-            .replace(/^#\s+(\d+)/gm, "#$1")
-            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-700 hover:text-sky-800 underline">$1</a>')
-            .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-900">$1</strong>')
-            .replace(/\n/g, "<br />");
-
-          resultsEl.innerHTML = `
-            ${mapsBannerHtml}
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Top-Rated Local Matches</h4>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">Live Search</span>
-              </div>
-              <div class="text-xs text-slate-700 leading-relaxed space-y-1">${formatted}</div>
-              ${sources.length ? `
-                <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
-                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Links &amp; Reviews</p>
-                  <div class="flex flex-col gap-1">
-                    ${sources.slice(0, 6).map(s => `
-                      <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline truncate">
-                        ${escapeHtml(s.title)}
-                      </a>
-                    `).join("")}
-                  </div>
-                </div>
-              ` : ""}
-            </div>
-          `;
-        }
-      } catch (err) {
-        resultsEl.innerHTML = `
-          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800 space-y-2">
-            <p class="font-bold">Could not complete live shop search</p>
-            <p class="text-[11px]">${escapeHtml(err.message)}</p>
-            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block font-bold text-sky-700 underline">
-              Search matching shops on Google Maps instead →
-            </a>
-          </div>
-        `;
+        if(/-?\d+\.\d+\s*,\s*-?\d+\.\d+/.test(loc))throw Error(T('Enter a city or ZIP code.','Ingresa ciudad o código postal.'));
+        const {text,sources}=await requestCarSense('shops',query);
+        if(current!==scopeKey())return;
+        resultsEl.innerHTML='<div class="cs panel">'+note(esc(text))+sources.map(x=>link(x.title,x.uri)).join('')+maps+'</div>';
+      }catch(err){
+        resultsEl.innerHTML='<div class="cs panel">'+note(esc(err.message))+maps+'</div>';
       } finally {
         loading.classList.add("hidden");
         btn.disabled = false;
@@ -3676,7 +3682,7 @@ function mount(s){el('tab-home').innerHTML=s}
 function go(page){
  cancelAudio();currentPage=page;
  if(state.activeTab!=='home'){switchTab('home');currentPage=page}
- const views={guide:renderDIY,media:mediaPage,kit:toolbox,garage:garagePage,terms:glossary,help:roadside,backup:backupPage};
+ const views={usage:savingsPage,guide:renderDIY,media:mediaPage,kit:toolbox,garage:garagePage,terms:glossary,help:roadside,backup:backupPage};
  views[page]();document.querySelector('main').scrollTop=0;window.scrollTo(0,0);
 }
 function openMedia(i){mediaMode=i;go('media')}
@@ -3709,7 +3715,7 @@ function renderHome(){
  ${btn(T('My garage · Costs, photos & warranty','Mi garaje · Gastos, fotos y garantía')+' →',"go('garage')","wide")}
  ${btn(T('Experience, tools & parts list','Experiencia, herramientas y piezas')+' →',"go('kit')","wide")}
  ${btn(T('Car words explained','Diccionario del auto')+' →',"go('terms')","wide")}
- ${btn(T('Account, backup & family sharing','Cuenta, copias y familia')+' →',"go('backup')","wide")}<small id="offline-state"></small>`);
+ ${btn(T('Account, backup & family sharing','Cuenta, copias y familia')+' →',"go('backup')","wide")}${btn(T('Usage & offline tools','Uso y herramientas locales'),"go('usage')","wide")}<small id="offline-state"></small>`);
  el('tab-home').querySelector('.theme').ariaLabel=T('Toggle dark mode','Cambiar modo oscuro');
  navigator.serviceWorker?.getRegistration().then(r=>{if(el('offline-state')&&r?.active)el('offline-state').textContent=T('Saved guides work offline. AI and searches need internet.','Guías disponibles sin conexión. IA y búsquedas requieren internet.')}).catch(()=>{});
 }
@@ -3916,7 +3922,7 @@ function mediaPage(){
  <label>${audio?T('Choose audio or a short video','Elige audio o un video breve'):T('Choose a photo or use your camera','Elige una foto o usa la cámara')}<input id="mediaFile" type="file" accept="${audio?'audio/*,video/*':'image/*'}" onchange="previewFile(this.files[0])"></label>
  ${audio?btn(T('Record 8 seconds','Grabar 8 segundos'),'recordSound()')+' '+btn(T('Stop','Parar'),'stopRecording()')+'<small>MP4 / MOV / WebM · max 2.8 MB</small>':''}
  <div id="preview"></div><label>${T('What do you notice?','¿Qué notas?')}<input maxlength="300" id="media-context" placeholder="${audio?T('When braking, after parking…','Al frenar, al estacionar…'):T('Which part is this?','¿Qué pieza es?')}"></label>
- <small>${T('Only Analyze sends this file and notes to Gemini. Crop out faces, paperwork and plates. A VIN photo shares that VIN. Review all readings.','Solo Analizar envía el archivo y notas a Gemini. Recorta caras y placas. Una foto del VIN lo comparte. Verifica los datos.')}</small>
+ <small>${T('Only Analyze sends this file and notes to Gemini. Free requests may be reviewed by Google. Crop out faces, paperwork and plates. A VIN photo shares that VIN. Review all readings.','Solo Analizar envía el archivo y notas a Gemini. Google puede revisar los datos. Recorta caras y placas. Una foto del VIN lo comparte. Verifica los datos.')}</small>
  <button class="btn primary wide" id="inspect" disabled onclick="analyzeFile()">${T('Analyze','Analizar')}</button>
  <div id="findings" role="status"></div>`)+
  (audio?panel(`<h3>${T('Sound library','Biblioteca de sonidos')}</h3><p>${T('Simulated examples to describe a noise, not identify a failed part.','Ejemplos simulados para describir un ruido, no para identificar una falla.')}</p>${soundNames().map((n,i)=>`<div class="row between">${btn('▷ '+n,'playExample('+i+')')}${btn(T('Sounds like this','Suena así'),'describeNoise('+i+')')}</div>`).join('')}`):''))
@@ -4270,11 +4276,11 @@ Find service notices|Buscar boletines
 Suggest maintenance intervals with AI|Sugerir intervalos con IA
 Check model recalls|Ver campañas del modelo
 Copy VIN|Copiar VIN
-Find a Top-Rated Shop|Buscar un taller
+Find a Repair Shop|Buscar un taller
 Shop Type|Tipo de taller
 Best Match|Mejor opción
 Dealership|Concesionario
-Find Highest-Rated Shops Near Me|Buscar talleres cerca`.split('\n').map(s=>s.split('|')));
+Find Repair Shops Near Me|Buscar talleres cerca`.split('\n').map(s=>s.split('|')));
  function apply(n){
  if(n.nodeType===3){const t=n.data.trim();if(dict.has(t)&&!n.parentElement?.closest('script,style,input,option,textarea,.cs,.preserve'))n.data=n.data.replace(t,dict.get(t));return}
  if(n.nodeType===1)for(const child of n.childNodes)apply(child)
