@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
       typeof data.prompt !== "string" || !data.prompt.trim() || data.prompt.length > 12000) {
     return fail(400, "Choose a CarSense action and enter a shorter description.");
   }
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.Gemini_API_Key?.trim();
   if (!apiKey) return fail(503, "AI is not configured. Set GEMINI_API_KEY on the server and redeploy.");
   const model = process.env.GEMINI_MODEL?.trim() || "gemini-3-flash-preview";
   if (!/^[a-z0-9._-]+$/i.test(model)) return fail(503, "Check the server model name.");
