@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -361,7 +361,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
               </div>
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Enter a VIN to Show Active Recalls</h3>
+                <h3 class="text-sm font-bold text-slate-900">Enter a VIN to check recalls</h3>
                 <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
                   You entered <strong id="recalls-ymm-label" class="text-slate-800">your vehicle</strong> by Year, Make, and Model. <strong>You need to enter a 17-character VIN for it to show active recalls</strong>—Year, Make, and Model alone cannot verify which recalls are active on your specific vehicle.
                 </p>
@@ -377,7 +377,7 @@
                   <h3 class="text-sm font-bold text-slate-900">Official NHTSA Safety Recalls</h3>
                   <p class="text-[11px] text-slate-500 mt-0.5">Live data from the U.S. Dept. of Transportation.</p>
                 </div>
-                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase shrink-0">VIN Verified</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase shrink-0">VIN entered</span>
               </div>
               <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
                 <div class="min-w-0">
@@ -390,7 +390,7 @@
               </div>
               <button type="button" id="fetch-recalls-btn" onclick="fetchNhtsaRecalls()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
-                <span>Check Official Recalls</span>
+                <span>Check model recalls</span>
               </button>
               <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer" class="block text-center text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline pt-0.5">
                 Verify open/completed status on NHTSA.gov →
@@ -456,9 +456,9 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">Maintenance Log Book</h3>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Log completed services to track what's due next by manufacturer spec.</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Log services and verify intervals with your owner’s manual.</p>
                 </div>
-                <span id="log-oem-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">OEM Synced</span>
+                <span id="log-oem-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">AI estimates</span>
               </div>
 
               <!-- Quick Current Odometer Updater -->
@@ -474,7 +474,7 @@
 
               <button type="button" id="sync-oem-schedule-btn" onclick="syncOemMaintenanceSchedule()" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
-                <span>Sync Manufacturer Maintenance Intervals</span>
+                <span>Suggest maintenance intervals with AI</span>
               </button>
               <div id="log-oem-status" class="hidden text-[11px] font-medium text-center px-2.5 py-1.5 rounded-lg"></div>
             </div>
@@ -502,7 +502,7 @@
 
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label for="log-interval-miles" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">OEM Interval (Miles)</label>
+                  <label for="log-interval-miles" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Interval (Miles)</label>
                   <input id="log-interval-miles" type="number" inputmode="numeric" min="500" max="200000" placeholder="e.g. 7500" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white" />
                 </div>
                 <div>
@@ -979,87 +979,141 @@
   </div>
 
   <script>
-    // =========================================================================
-    // GEMINI API HELPERS (AUTO-SWITCHES TO /api/gemini ON VERCEL)
-    // =========================================================================
-    function getGeminiEndpoint() {
-      const host = window.location.hostname || "";
-      const isLiveHosted =
-        window.location.protocol.startsWith("http") &&
-        host !== "" &&
-        !host.includes("usercontent") &&
-        !host.includes("googleusercontent") &&
-        !host.includes("google.com");
+    // App data is shared by the stock inline handlers and initialized once per page.
+    const STORAGE_KEYS = {
+      GARAGE: "carsense.garage.v1", VEHICLE: "carsense.vehicle.v1", SAVED: "carsense.reports.v1",
+      MAINT_LOGS: "carsense.logs.v1", MAINT_SCHEDULES: "carsense.schedules.v1"
+    };
+    const state = {
+      activeTab: "code", activeServiceSubTab: "log", shopTypeFilter: "any",
+      garage: [], activeVehicleId: null, vehicle: null, editingNewVehicle: false,
+      pendingCodes: [], lastCodeResult: null, lastSymptomResult: null, savedReports: [],
+      selectedCategory: null, selectedTimings: new Set(), selectedFluidColor: null,
+      lightFilter: "all", selectedLightId: null, maintLogs: {}, maintSchedules: {}
+    };
 
-      return isLiveHosted
-        ? "/api/gemini"
-        : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+    // Common US configurations for the six quick picks. Custom entries remain editable.
+    const VEHICLE_PRESETS = Object.fromEntries([
+      ["2024 Ford F-250","Ford","F-250","XL|XLT|Lariat|King Ranch|Platinum|Limited","6.8L V8 Gas|7.3L V8 Gas|6.7L Power Stroke Diesel|6.7L High Output Power Stroke Diesel"],
+      ["2023 Ford F-150","Ford","F-150","XL|XLT|Lariat|King Ranch|Platinum|Limited|Tremor|Raptor|Raptor R","3.3L V6|2.7L EcoBoost V6|3.5L EcoBoost V6|5.0L V8|3.5L PowerBoost Hybrid|5.2L Supercharged V8"],
+      ["2022 Toyota RAV4","Toyota","RAV4","LE|XLE|XLE Premium|Adventure|TRD Off-Road|SE|XSE|Limited","2.5L I4|2.5L Hybrid|2.5L Plug-in Hybrid"],
+      ["2021 Honda CR-V","Honda","CR-V","LX|Special Edition|EX|EX-L|Touring","1.5L Turbo I4|2.0L Hybrid"],
+      ["2023 Chevy Silverado 1500","Chevrolet","Silverado 1500","WT|Custom|Custom Trail Boss|LT|RST|LT Trail Boss|LTZ|High Country|ZR2","2.7L Turbo I4|5.3L V8|6.2L V8|3.0L Duramax Diesel"],
+      ["2022 Ram 1500","Ram","1500","Tradesman|Big Horn|Laramie|Rebel|Limited Longhorn|Limited|TRX","3.6L V6 eTorque|5.7L HEMI V8|5.7L HEMI V8 eTorque|3.0L EcoDiesel V6|6.2L Supercharged V8"]
+    ].map(([key,make,model,trims,engines]) => [key,{
+      year:key.slice(0,4), make, model, trims:trims.split("|"), engines:engines.split("|")
+    }]));
+
+    function symbol(path, size = 22) {
+      return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+    }
+    const SYMPTOM_CATEGORIES = [
+      ["No Start","M12 2v10 M6 6a9 9 0 1 0 12 0"],
+      ["Warning Light","M12 3 2 21h20Z M12 9v5m0 3v.2"],
+      ["Strange Noise","M3 9h4l5-4v14l-5-4H3Z M16 9q3 3 0 6M19 5q6 7 0 14"],
+      ["Vibration","M2 12h4l3-8 5 16 4-8h4"],
+      ["Fluid Leak","M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0C19 10 15 7 12 2ZM9 15q0 2 2 3"],
+      ["Smoke or Smell","M3 20h18M6 16C12 10 1 9 7 3M12 16C18 10 7 9 13 3M18 16C24 10 13 9 19 3"],
+      ["Power Loss","M3 18a10 10 0 1 1 18 0M12 15l5-6M6 13h1M12 7v1"],
+      ["Brakes","M12 5a7 7 0 1 0 .01 0M4 5q-5 7 0 14M20 5q5 7 0 14M12 9v4m0 2v.1"],
+      ["Steering","M12 2a10 10 0 1 0 .01 0M2 11h20M12 11v11"],
+      ["Shifting","M5 4v16M12 4v16M19 4v8H5"],
+      ["Overheating","M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9M18 6h3M18 10h2"],
+      ["Electrical","M13 2 4 14h7l-1 8 10-13h-8Z"]
+    ].map(([label,path]) => ({id:label,label,icon:symbol(path)}));
+    const TIMING_OPTIONS = ["Cold start","At idle","Accelerating","Cruising","Braking","Turning","Over bumps","When warm","After parking","Intermittent","Constant"];
+    const FLUID_LEAK_COLORS = [
+      ["clear","Clear","#e0f2fe","Water or another clear fluid","A/C condensation can leave water. If fuel or brake fluid is possible, avoid driving and get help."],
+      ["dark","Brown / black","#513529","Oil or aged fluid","A visible loss or oil pressure light calls for stopping safely and shutting the engine off."],
+      ["red","Red / pink","#e11d48","Transmission fluid or coolant","Fluid colors overlap. Have the source checked before driving."],
+      ["green","Green / yellow","#84cc16","Possible coolant","Stop safely if overheating. Never open a hot cooling system."],
+      ["amber","Amber","#f59e0b","Oil or possible brake fluid","If the leak is near a wheel or braking changes, do not drive. Arrange a tow."],
+      ["other","Other / unsure","#94a3b8","Unidentified fluid","Avoid touching or smelling it up close. Get the leak identified before driving."]
+    ].map(([id,label,color,likelyFluid,note]) => ({id,label,swatchStyle:"background:"+color,likelyFluid,note,urgency:"check"}));
+
+    // Keep mileage blank until the owner supplies an interval or syncs a schedule.
+    const DEFAULT_MAINT_ITEMS = [
+      ["Engine Oil & Filter","ice"],["Tire Rotation"],["Brake Pads & Rotors"],["Brake Fluid"],
+      ["Cabin Air Filter"],["Engine Air Filter","ice"],["Transmission Fluid","ice"],["Coolant"],
+      ["Spark Plugs","gas"],["Diesel Fuel Filter","diesel"],["Wiper Blades"],["12V Battery Replacement"]
+    ].map(([service,powertrain="all"]) => ({
+      service,powertrain,intervalMiles:0,intervalMonths:0,
+      asNeededNote:getAsNeededHint(service) || "Check the vehicle manual for intervals"
+    }));
+
+    const engineIcon = symbol("M2 10v6m0-3h3M9 4h6m-3 0v3M5 8h3l1-1h7l2 3v2l4-2v8l-4-2v3H9l-3-3H5Z",30);
+    const brakeIcon = symbol("M4 5q-5 7 0 14M20 5q5 7 0 14M12 5a7 7 0 1 0 .01 0M12 9v4m0 2v.1",30);
+    const DASHBOARD_LIGHTS = [
+      ["oil","Oil pressure","red","stop","Low oil pressure can damage the engine quickly.","Pull over safely and switch the engine off. Arrange assistance before restarting.",symbol("M2 9h12l2 2 6-4v3l-7 7H7L2 12ZM6 5h6M9 5v4M21 15q-3 4 0 4t0-4",30)],
+      ["temp","Temperature","red","stop","The engine may be overheating.","Stop safely, switch off and seek assistance. Leave the coolant cap closed while hot.",symbol("M9 13V4a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0M16 5h4M16 9h3M2 21q3-2 6 0t6 0t6 0",30)],
+      ["brake","Brake system","red","stop","The parking brake may be applied or there may be a braking fault.","Stop safely. If the light stays on with the parking brake fully released, arrange a tow.",brakeIcon],
+      ["battery","Charging","red","stop","The electrical system may have stopped charging.","Pull over safely, turn off the engine and call for assistance.",symbol("M2 7h20v12H2zM6 7V4h2v3M16 7V4h2v3M5 13h4M15 13h4m-2-2v4",30)],
+      ["engine","Check engine","amber","soon","A steady engine light signals a stored fault.","Read the trouble codes. If the light flashes or the engine runs roughly, stop safely and seek help.",engineIcon],
+      ["flash","Flashing engine","amber","stop","A flashing engine light can indicate a serious misfire.","Stop somewhere safe, switch off and call for assistance.",engineIcon],
+      ["abs","ABS","amber","soon","Anti-lock braking may be unavailable.","Get the brakes checked promptly. If braking changes or the red brake light also comes on, stop safely and request a tow.","ABS"],
+      ["tires","Tire pressure","amber","stop","A tire may be underinflated or pressure monitoring may have failed.","Stop safely and check all tires against the door placard. Do not drive on a flat or damaged tire.",symbol("M6 3Q-1 12 5 20h14Q25 12 18 3M12 7v6m0 3v.1M6 20v2m4-2v2m4-2v2m4-2v2",30)],
+      ["airbag","Airbag","amber","soon","An airbag or restraint fault may reduce crash protection.","Arrange a professional inspection promptly. Avoid handling airbag connectors.","SRS"],
+      ["traction","Traction","amber","soon","A steady light may mean traction control is off or unavailable.","Check the indicator in your manual. A flashing light can mean the system is intervening on a slippery surface.","ESC"],
+      ["dpf","Diesel filter","amber","soon","A diesel particulate filter warning needs vehicle-specific attention.","Read the exact dash message and follow the manufacturer instructions. Seek service for persistent warnings.","DPF","diesel"],
+      ["def","Diesel exhaust","amber","soon","Low DEF or a fault in the exhaust treatment system may limit operation.","Check the dash message for a fluid warning or system fault. Follow the instructions for your model.","DEF","diesel"]
+    ].map(([id,short,color,urgency,meaning,action,svg,powertrainOnly]) => ({
+      id,short,name:short+" warning",color,urgency,meaning,actions:[action],svg,powertrainOnly,
+      blinking:id==="flash",symptomPrompt:"My "+short.toLowerCase()+" warning is on. What should I check?"
+    }));
+
+    function switchTab(tab) {
+      const tabs = ["code","symptom","lights","service","saved"];
+      if (!tabs.includes(tab)) return;
+      state.activeTab = tab;
+      for (const key of tabs) {
+        const active = key === tab;
+        const button = document.getElementById("nav-"+key);
+        document.getElementById("tab-"+key).classList.toggle("hidden", !active);
+        button.classList.toggle("text-sky-600",active);
+        button.classList.toggle("bg-sky-50/80",active);
+        button.classList.toggle("text-slate-500",!active);
+        button.classList.toggle("hover:text-slate-700",!active);
+        if (active) button.setAttribute("aria-current","page");
+        else button.removeAttribute("aria-current");
+      }
+      if (tab === "saved") renderSavedList();
+      if (tab === "service") switchServiceSubTab(state.activeServiceSubTab);
+      if (tab === "lights") renderDashLights();
+      if (tab === "symptom") renderSymptomControls();
+      document.querySelector("main").scrollTop = 0;
+      window.scrollTo(0,0);
     }
 
-    async function fetchGeminiWithRetry(payload, maxRetries = 3) {
-      const url = getGeminiEndpoint();
-      let delay = 1000;
+    function initializeCarSense() {
+      loadGarageState();
+      loadMaintenanceData();
+      loadSavedReports();
+      updateVehicleUI();
+      renderQueuedCodes();
+      renderSymptomControls();
+      renderSavedList();
+      switchTab("code");
+    }
 
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const res = await fetch(url, {
+    async function requestCarSense(task, prompt) {
+      if (location.protocol === "file:") {
+        throw new Error("Open the deployed CarSense website to use AI features.");
+      }
+      const vehicle = state.vehicle;
+      let response;
+      try {
+        response = await fetch("/api/gemini", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({task, prompt})
         });
-
-        if (res.ok) return res.json();
-
-        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
-          await new Promise(resolve => setTimeout(resolve, delay));
-          delay *= 2;
-          continue;
-        }
-
-        const errText = await res.text().catch(() => "");
-        throw new Error(`Service error (${res.status}). ${errText.slice(0, 120)}`);
+      } catch {
+        throw new Error("Unable to reach CarSense. Check your connection and retry.");
       }
-    }
-
-    async function callGeminiStructured(systemPrompt, userPrompt, responseSchema) {
-      const payload = {
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.25,
-          responseMimeType: "application/json",
-          responseSchema
-        }
-      };
-
-      const json = await fetchGeminiWithRetry(payload);
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) throw new Error("Empty response from diagnostic engine.");
-      return JSON.parse(rawText);
-    }
-
-    async function callGeminiWithSearch(systemPrompt, userPrompt) {
-      const payload = {
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        tools: [{ google_search: {} }],
-        generationConfig: { temperature: 0.25 }
-      };
-
-      const json = await fetchGeminiWithRetry(payload);
-      const candidate = json?.candidates?.[0];
-      const text = candidate?.content?.parts?.map(p => p.text || "").join("\n") || "";
-      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-      const seen = new Set();
-      const sources = [];
-      for (const ch of chunks) {
-        const uri = ch?.web?.uri;
-        const title = ch?.web?.title || uri;
-        if (uri && !seen.has(uri)) {
-          seen.add(uri);
-          sources.push({ uri, title });
-        }
-      }
-      return { text, sources };
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) throw new Error(data?.error || "CarSense service unavailable ("+response.status+"). Try again later.");
+      if (vehicle !== state.vehicle) throw new Error("Vehicle changed. Try again with the current vehicle.");
+      return data;
     }
 
     // =========================================================================
@@ -1086,7 +1140,7 @@
       if (state.vehicle.engine) parts.push(`Engine: ${state.vehicle.engine}`);
       if (state.vehicle.drivetrain) parts.push(`Drivetrain: ${state.vehicle.drivetrain}`);
       if (state.vehicle.mileage) parts.push(`Current Mileage: ${Number(state.vehicle.mileage).toLocaleString()} miles`);
-      if (state.vehicle.vin) parts.push(`VIN: ${state.vehicle.vin}`);
+      // Send vehicle specifications only. Keep the VIN out of AI prompts.
       return parts.join(" | ");
     }
 
@@ -1100,7 +1154,7 @@
       if (/\b(electric|bev|ev)\b/i.test(eng) || /\b(model\s*[3sxy]|leaf|bolt|ioniq\s*[56]|mach-e|lightning|rivian|lucid)\b/i.test(model)) {
         return "electric";
       }
-      if (eng || veh.make) return "gas";
+      if (eng) return "gas";
       return "unknown";
     }
 
@@ -1109,9 +1163,9 @@
         const rawGarage = localStorage.getItem(STORAGE_KEYS.GARAGE);
         if (rawGarage) {
           const parsed = JSON.parse(rawGarage);
-          state.garage = Array.isArray(parsed.garage) ? parsed.garage : [];
+          state.garage = Array.isArray(parsed.garage) ? parsed.garage.filter(v => typeof v?.id === 'string') : [];
           state.activeVehicleId = parsed.activeVehicleId || null;
-          state.vehicle = state.garage.find(v => v.id === state.activeVehicleId) || state.garage[0] || null;
+          state.vehicle = state.garage.find(v => v.id === state.activeVehicleId) || null;
           if (state.vehicle) state.activeVehicleId = state.vehicle.id;
           return;
         }
@@ -1162,7 +1216,18 @@
       updateVehicleUI();
     }
 
+    let displayedVehicle = null;
     function updateVehicleUI() {
+      if (displayedVehicle !== state.vehicle) {
+        displayedVehicle = state.vehicle;
+        for (const id of ["specs-result","tsbs-result","recalls-result","shop-results","code-result","symptom-result"]) {
+          document.getElementById(id).replaceChildren();
+        }
+        document.getElementById("log-entry-form").reset();
+        document.getElementById("log-oem-status").classList.add("hidden");
+        document.getElementById("shop-issue-input").value = "";
+        state.lastCodeResult = state.lastSymptomResult = null;
+      }
       const label = document.getElementById("vehicle-label");
       const sublabel = document.getElementById("vehicle-sublabel");
       const vinBadge = document.getElementById("vehicle-vin-badge");
@@ -1313,7 +1378,7 @@
         const mileageStr = formatMileage(v.mileage);
         const sub = [v.trim, v.engine, mileageStr].filter(Boolean).join(" • ") || (v.vin ? `VIN: ${v.vin}` : "No engine set");
         return `
-          <div onclick="selectGarageVehicle('${v.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${
+          <div data-record="${escapeHtml(v.id)}" onclick="selectGarageVehicle(this.dataset.record)" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${
             isActive ? "bg-white border-sky-400 shadow-xs ring-1 ring-sky-400/30" : "bg-white/70 border-slate-200 hover:bg-white"
           }">
             <div class="min-w-0 flex items-center gap-2">
@@ -1325,7 +1390,7 @@
                 <p class="text-[10px] text-slate-500 truncate">${escapeHtml(sub)}</p>
               </div>
             </div>
-            <button type="button" onclick="event.stopPropagation(); removeGarageVehicle('${v.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Remove from garage">
+            <button type="button" data-record="${escapeHtml(v.id)}" onclick="event.stopPropagation(); removeGarageVehicle(this.dataset.record)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Remove from garage">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
@@ -1353,6 +1418,7 @@
       saveGarageState();
       updateVehicleUI();
       renderGarageList();
+      prefillVehicleModalFields(state.vehicle);
       showToast("Removed from My Garage");
     }
 
@@ -1488,6 +1554,9 @@
     function applyVehiclePreset(presetKey) {
       const p = VEHICLE_PRESETS[presetKey];
       if (!p) return;
+      if (state.vehicle && !state.editingNewVehicle && (state.vehicle.model !== p.model || state.vehicle.year !== p.year)) {
+        startAddingNewVehicle();
+      }
       document.getElementById("veh-year").value = p.year;
       document.getElementById("veh-make").value = p.make;
       document.getElementById("veh-model").value = p.model;
@@ -1510,7 +1579,7 @@
       if (match) {
         populateSpecSelect("veh-trim-select", "veh-trim-custom", match.trims, selectedTrim);
         populateSpecSelect("veh-engine-select", "veh-engine-custom", match.engines, selectedEngine);
-      } else if (selectedTrim || selectedEngine) {
+      } else {
         populateSpecSelect("veh-trim-select", "veh-trim-custom", selectedTrim ? [selectedTrim] : [], selectedTrim);
         populateSpecSelect("veh-engine-select", "veh-engine-custom", selectedEngine ? [selectedEngine] : [], selectedEngine);
       }
@@ -1578,19 +1647,10 @@
       btn.classList.add("opacity-60");
       showSpecsStatus(`Looking up factory trims & engines for ${year} ${make} ${model}...`, "info");
 
-      const systemPrompt = `You are an automotive specification database. Return the exact factory U.S. trims and engine options for the requested Year, Make, and Model. Return strictly valid JSON.`;
       const userPrompt = `List all factory U.S. trim levels and engine options (include displacement and fuel type like Gas, Diesel, Hybrid, or Electric) for a ${year} ${make} ${model}.`;
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          trims: { type: "ARRAY", items: { type: "STRING" } },
-          engines: { type: "ARRAY", items: { type: "STRING" } }
-        },
-        required: ["trims", "engines"]
-      };
 
       try {
-        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        const data = await requestCarSense("options", userPrompt);
         populateSpecSelect("veh-trim-select", "veh-trim-custom", data.trims || [], "");
         populateSpecSelect("veh-engine-select", "veh-engine-custom", data.engines || [], "");
         showSpecsStatus(`Loaded ${(data.trims || []).length} trims & ${(data.engines || []).length} engines!`, "success");
@@ -1620,7 +1680,10 @@
         return;
       }
 
-      persistVehicle({ year, make, model, trim, engine, drivetrain: "", mileage, vin: "" });
+      const old = state.vehicle;
+      const same = !state.editingNewVehicle && old && old.year === year && old.make === make && old.model === model;
+      persistVehicle({ year, make, model, trim, engine, mileage,
+        drivetrain: same ? old.drivetrain : "", vin: same ? old.vin : "" });
       closeVehicleModal();
       showToast("Vehicle saved!");
     }
@@ -1646,7 +1709,7 @@
           <div class="rounded-2xl p-4 bg-emerald-600 text-white shadow-sm space-y-1">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-200"></span>
-              <span class="text-xs font-extrabold uppercase tracking-wider">Generally Safe to Drive</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider">Lower urgency • Verify before driving</span>
             </div>
             <p class="text-xs text-emerald-50 leading-relaxed">${escapeHtml(summaryText || "Safe for normal driving, though worth checking when convenient.")}</p>
           </div>
@@ -1762,39 +1825,13 @@
 
       const vehCtx = getVehiclePromptContext();
       const isMulti = codes.length > 1;
-      const systemPrompt = `You are a friendly, trustworthy automotive service advisor translating OBD-II diagnostic trouble codes into plain English for a non-car person. Never guess repair prices. Prioritize safety first, tailor causes to the exact vehicle/engine if provided, and if multiple codes are given, explain how they relate to a shared root cause. Return strictly valid JSON.`;
+
       const userPrompt = `Vehicle context: ${vehCtx}
 OBD-II Code(s): ${codes.join(", ")}
 ${isMulti ? "Explain the shared root cause connecting these codes together, plus a brief plain-English breakdown for each individual code." : "Translate this code into plain English."}`;
 
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          title: { type: "STRING" },
-          urgency: { type: "STRING", enum: ["safe", "soon", "stop"] },
-          urgencySummary: { type: "STRING" },
-          plainEnglish: { type: "STRING" },
-          combinedRootCause: { type: "STRING" },
-          codeBreakdowns: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                code: { type: "STRING" },
-                meaning: { type: "STRING" }
-              },
-              required: ["code", "meaning"]
-            }
-          },
-          commonCauses: { type: "ARRAY", items: { type: "STRING" } },
-          safeQuickChecks: { type: "ARRAY", items: { type: "STRING" } },
-          shopQuestions: { type: "ARRAY", items: { type: "STRING" } }
-        },
-        required: ["title", "urgency", "urgencySummary", "plainEnglish", "commonCauses", "safeQuickChecks", "shopQuestions"]
-      };
-
       try {
-        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        const data = await requestCarSense("codes", userPrompt);
         data.codes = codes;
         state.lastCodeResult = data;
         resultEl.innerHTML = buildCodeResultHTML(data, false);
@@ -1889,10 +1926,10 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
 
           ${!isSavedView ? `
             <div class="pt-2 border-t border-slate-100 space-y-2">
-              <button type="button" onclick="jumpToTsbsForCode('${escapeHtml(primaryCode)}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 hover:text-sky-700 text-xs font-bold transition">
+              <button type="button" data-arg="${escapeHtml(primaryCode)}" onclick="jumpToTsbsForCode(this.dataset.arg)" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 hover:text-sky-700 text-xs font-bold transition">
                 Check Manufacturer TSBs / FSAs for ${escapeHtml(primaryCode)} →
               </button>
-              <button type="button" onclick="openShopFinderModal('${escapeHtml(codeList.join(", "))} diagnostic')" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
+              <button type="button" data-arg="${escapeHtml(codeList.join(", "))} diagnostic" onclick="openShopFinderModal(this.dataset.arg)" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
                 Find a Top-Rated Shop Near Me →
               </button>
             </div>
@@ -2009,7 +2046,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
           : "bg-amber-50 border-amber-200 text-amber-950";
       info.className = `rounded-xl p-2.5 border text-xs space-y-1 animate-fade-in ${tone}`;
       info.innerHTML = `
-        <p class="font-bold">Likely Fluid: ${escapeHtml(chosen.likelyFluid)}</p>
+        <p class="font-bold">Possible fluid: ${escapeHtml(chosen.likelyFluid)}</p>
         <p class="text-[11px] leading-relaxed">${escapeHtml(chosen.note)}</p>
       `;
       info.classList.remove("hidden");
@@ -2067,38 +2104,14 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
         ? `\nFluid leak color observed: ${chosenFluid.label} (commonly ${chosenFluid.likelyFluid})`
         : "";
 
-      const systemPrompt = `You are a calm, helpful automotive service advisor helping a non-car person triage a car symptom. Prioritize driver safety first, explain likely causes in plain English, mention if the issue might fall under factory warranty when mileage is provided, never estimate repair prices, and write a short, clear 'Service Advisor Script' they can read or show to a mechanic. Return strictly valid JSON.`;
       const userPrompt = `Vehicle context: ${vehCtx}
 Category: ${state.selectedCategory || "Not selected"}${fluidLine}
 When it happens: ${timings}
 Driver's description: ${notes || "None provided"}
 ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""}`;
 
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          summaryTitle: { type: "STRING" },
-          urgency: { type: "STRING", enum: ["safe", "soon", "stop"] },
-          urgencySummary: { type: "STRING" },
-          likelyCauses: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                cause: { type: "STRING" },
-                explanation: { type: "STRING" }
-              },
-              required: ["cause", "explanation"]
-            }
-          },
-          safeChecks: { type: "ARRAY", items: { type: "STRING" } },
-          advisorScript: { type: "STRING" }
-        },
-        required: ["summaryTitle", "urgency", "urgencySummary", "likelyCauses", "safeChecks", "advisorScript"]
-      };
-
       try {
-        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        const data = await requestCarSense("symptoms", userPrompt);
         state.lastSymptomResult = data;
         resultEl.innerHTML = buildSymptomResultHTML(data, false);
         resultEl.classList.remove("hidden");
@@ -2159,7 +2172,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           </div>
           <p id="${scriptId}" class="text-xs text-slate-200 leading-relaxed italic">"${escapeHtml(data.advisorScript || "")}"</p>
           ${!isSavedView ? `
-            <button type="button" onclick="openShopFinderModal('${escapeHtml(data.summaryTitle || state.selectedCategory || "")}')" class="w-full mt-1 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-bold transition">
+            <button type="button" data-arg="${escapeHtml(data.summaryTitle || state.selectedCategory || "")}" onclick="openShopFinderModal(this.dataset.arg)" class="w-full mt-1 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-bold transition">
               Find a Top-Rated Shop Near Me →
             </button>
           ` : ""}
@@ -2286,10 +2299,10 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
               </ul>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" onclick="triageFromDashLight('${escapeHtml(light.symptomPrompt)}')" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              <button type="button" data-arg="${escapeHtml(light.symptomPrompt)}" onclick="triageFromDashLight(this.dataset.arg)" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
                 Triage This Light
               </button>
-              <button type="button" onclick="openShopFinderModal('${escapeHtml(light.name)}')" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
+              <button type="button" data-arg="${escapeHtml(light.name)}" onclick="openShopFinderModal(this.dataset.arg)" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
                 Find a Shop →
               </button>
             </div>
@@ -2395,6 +2408,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       btn.disabled = true;
       btn.classList.add("opacity-60");
 
+      const queriedVehicle = state.vehicle;
       const year = state.vehicle.year;
       const make = normalizeNhtsaMake(state.vehicle.make);
       let model = (overrideModel || state.vehicle.model || "").trim();
@@ -2402,6 +2416,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       try {
         let url = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}`;
         let res = await fetch(url);
+        if (queriedVehicle !== state.vehicle) return;
 
         // If NHTSA rejects the model name with 400 (e.g. F-250 vs F-250 SD), resolve official model name
         if (res.status === 400 && !overrideModel) {
@@ -2423,7 +2438,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
                   <p class="text-xs font-bold text-slate-900">Select NHTSA's model listing for ${escapeHtml(year)} ${escapeHtml(make)}:</p>
                   <div class="flex flex-wrap gap-1.5">
                     ${models.slice(0, 12).map(m => `
-                      <button type="button" onclick="fetchNhtsaRecalls('${escapeHtml(m)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-xs font-semibold text-slate-700 transition">
+                      <button type="button" data-arg="${escapeHtml(m)}" onclick="fetchNhtsaRecalls(this.dataset.arg)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-xs font-semibold text-slate-700 transition">
                         ${escapeHtml(m)}
                       </button>
                     `).join("")}
@@ -2506,11 +2521,11 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       btn.classList.add("opacity-60");
 
       const vehCtx = getVehiclePromptContext();
-      const systemPrompt = `You are a master automotive technician researching official manufacturer Technical Service Bulletins (TSBs), Field Service Actions (FSAs), and General Service Bulletins (GSBs) using live web search. Cite real bulletin numbers when found, explain each bulletin in plain English for a vehicle owner, and clearly state if no exact bulletin was found.`;
+
       const userPrompt = `Find known manufacturer TSBs, FSAs, or GSBs for: ${vehCtx}.${filterText ? ` Focus specifically on: "${filterText}".` : " Focus on the most common powertrain, drivability, and electrical bulletins."} Summarize the top 3 to 5 relevant bulletins clearly.`;
 
       try {
-        const { text, sources } = await callGeminiWithSearch(systemPrompt, userPrompt);
+        const { text, sources } = await requestCarSense("bulletins", userPrompt);
         const formatted = escapeHtml(text || "No bulletins were returned.")
           .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-900">$1</strong>')
           .replace(/\n/g, "<br />");
@@ -2562,55 +2577,11 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
 
       const vehCtx = getVehiclePromptContext();
       const hasMileage = Boolean(state.vehicle?.mileage);
-      const systemPrompt = `You are a certified automotive technician providing accurate factory maintenance specifications (fluid capacities, fluid types, torque specs, and common service intervals) for a specific vehicle and engine. Always include a brief note to verify critical torque specs with the owner's manual or factory service manual. If current mileage is provided, highlight what maintenance services are due now or coming up soon. Return strictly valid JSON.`;
+
       const userPrompt = `Provide common maintenance specs for: ${vehCtx}. Include engine oil capacity & weight, coolant type & capacity, transmission fluid, lug nut torque, oil drain plug torque, and key maintenance intervals.${hasMileage ? " Also include a short mileageDueNote summarizing what maintenance is due around this mileage and whether factory powertrain/emissions warranty may still apply." : ""}`;
 
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          vehicleLabel: { type: "STRING" },
-          mileageDueNote: { type: "STRING" },
-          fluids: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                item: { type: "STRING" },
-                spec: { type: "STRING" },
-                capacity: { type: "STRING" }
-              },
-              required: ["item", "spec", "capacity"]
-            }
-          },
-          torques: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                fastener: { type: "STRING" },
-                spec: { type: "STRING" }
-              },
-              required: ["fastener", "spec"]
-            }
-          },
-          intervals: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                service: { type: "STRING" },
-                interval: { type: "STRING" }
-              },
-              required: ["service", "interval"]
-            }
-          },
-          techNote: { type: "STRING" }
-        },
-        required: ["vehicleLabel", "fluids", "torques", "intervals", "techNote"]
-      };
-
       try {
-        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        const data = await requestCarSense("specs", userPrompt);
         const mileageBanner = data.mileageDueNote ? `
           <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-1">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Due Around ${escapeHtml(formatMileage(state.vehicle?.mileage) || "Your Mileage")}</p>
@@ -2680,13 +2651,15 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
     function loadMaintenanceData() {
       try {
         const rawLogs = localStorage.getItem(STORAGE_KEYS.MAINT_LOGS);
-        state.maintLogs = rawLogs ? JSON.parse(rawLogs) : {};
+        const value = rawLogs ? JSON.parse(rawLogs) : null;
+        state.maintLogs = value && typeof value === "object" && !Array.isArray(value) ? value : {};
       } catch {
         state.maintLogs = {};
       }
       try {
         const rawSched = localStorage.getItem(STORAGE_KEYS.MAINT_SCHEDULES);
-        state.maintSchedules = rawSched ? JSON.parse(rawSched) : {};
+        const value = rawSched ? JSON.parse(rawSched) : null;
+        state.maintSchedules = value && typeof value === "object" && !Array.isArray(value) ? value : {};
       } catch {
         state.maintSchedules = {};
       }
@@ -2783,7 +2756,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       selectEl.innerHTML = items.map(item => {
         const isAsNeeded = !item.intervalMiles || Number(item.intervalMiles) <= 0 || Boolean(item.asNeededNote);
         const intervalLabel = isAsNeeded
-          ? "As Needed"
+          ? (getAsNeededHint(item.service) ? "As Needed" : "Set interval")
           : `Every ${Number(item.intervalMiles).toLocaleString()} mi`;
         return `<option value="${escapeHtml(item.service)}">${escapeHtml(item.service)} (${intervalLabel})</option>`;
       }).join("") + `<option value="__custom__">+ Custom Maintenance Service...</option>`;
@@ -2869,7 +2842,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
               </div>
 
               <div class="flex justify-end">
-                <button type="button" onclick="prefillLogService('${escapeHtml(entry.service)}', ${intervalMi}, ${intervalMo})" class="text-[11px] font-bold text-sky-600 hover:text-sky-700">
+                <button type="button" data-arg="${escapeHtml(entry.service)}" onclick="prefillLogService(this.dataset.arg, ${intervalMi}, ${intervalMo})" class="text-[11px] font-bold text-sky-600 hover:text-sky-700">
                   + Log Done Again
                 </button>
               </div>
@@ -2907,7 +2880,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
                   <p class="text-[11px] font-semibold text-sky-700">${formatDisplayDate(entry.date)} • ${Number(entry.mileage).toLocaleString()} mi</p>
                   ${entry.notes ? `<p class="text-[11px] text-slate-500 leading-relaxed">${escapeHtml(entry.notes)}</p>` : ""}
                 </div>
-                <button type="button" onclick="deleteMaintenanceLogEntry('${entry.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete entry">
+                <button type="button" data-record="${escapeHtml(entry.id)}" onclick="deleteMaintenanceLogEntry(this.dataset.record)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete entry">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                 </button>
               </div>
@@ -2939,12 +2912,12 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           const isAsNeeded = !found.intervalMiles || Number(found.intervalMiles) <= 0 || Boolean(found.asNeededNote);
           if (intMiles) {
             intMiles.value = isAsNeeded ? "" : (found.intervalMiles || "");
-            intMiles.placeholder = isAsNeeded ? "As Needed" : "e.g. 7500";
+            intMiles.placeholder = isAsNeeded ? (getAsNeededHint(sel.value) ? "As needed" : "See manual") : "e.g. 7500";
           }
           if (intMonths) {
             intMonths.value = isAsNeeded ? "" : (found.intervalMonths || "");
             intMonths.placeholder = isAsNeeded
-              ? (/battery/i.test(found.service) ? "Battery test" : "Visual inspection")
+              ? (getAsNeededHint(sel.value) ? "As needed" : "See manual")
               : "e.g. 6";
           }
         }
@@ -3071,30 +3044,11 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       statusEl.classList.remove("hidden");
 
       const vehCtx = getVehiclePromptContext();
-      const systemPrompt = `You are a certified automotive technician providing official manufacturer-recommended normal-service maintenance intervals in miles and months for a specific vehicle and powertrain. Only include services that actually apply to this powertrain (e.g., no spark plugs for diesel/EV, no engine oil for EV, include diesel fuel filters only for diesel). For wear/inspection items that do not go by fixed mileage—such as Brake Pads & Rotors, Wiper Blades, and 12V Battery Replacement—always set intervalMiles to 0 and intervalMonths to 0 since they are replaced as needed based on visual inspection or battery testing. Return strictly valid JSON.`;
+
       const userPrompt = `Provide 10 to 12 key factory-recommended recurring maintenance services and their exact numeric mileage and month intervals for: ${vehCtx}.`;
 
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          items: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                service: { type: "STRING" },
-                intervalMiles: { type: "INTEGER" },
-                intervalMonths: { type: "INTEGER" }
-              },
-              required: ["service", "intervalMiles", "intervalMonths"]
-            }
-          }
-        },
-        required: ["items"]
-      };
-
       try {
-        const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+        const data = await requestCarSense("schedule", userPrompt);
         if (Array.isArray(data.items) && data.items.length) {
           state.maintSchedules[key] = data.items.map(item => {
             const hint = getAsNeededHint(item.service);
@@ -3105,7 +3059,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           });
           saveMaintenanceData();
           renderMaintenanceLogTab();
-          statusEl.textContent = `Synced ${data.items.length} manufacturer-spec intervals!`;
+          statusEl.textContent = `Synced ${data.items.length} AI estimates. Verify with your manual.`;
           statusEl.className = "text-[11px] font-medium text-center px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700";
         } else {
           throw new Error("No intervals returned.");
@@ -3125,7 +3079,8 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
     function loadSavedReports() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SAVED);
-        state.savedReports = raw ? JSON.parse(raw) : [];
+        const saved = raw ? JSON.parse(raw) : [];
+        state.savedReports = Array.isArray(saved) ? saved.filter(r => r?.id && r.data) : [];
       } catch {
         state.savedReports = [];
       }
@@ -3164,7 +3119,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       list.innerHTML = state.savedReports.map(rep => {
         const dotColor = rep.urgency === "stop" ? "bg-rose-500" : rep.urgency === "safe" ? "bg-emerald-500" : "bg-amber-500";
         return `
-          <div onclick="openSavedReport('${rep.id}')" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-sky-300 cursor-pointer transition flex items-center justify-between gap-3">
+          <div data-record="${escapeHtml(rep.id)}" onclick="openSavedReport(this.dataset.record)" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-sky-300 cursor-pointer transition flex items-center justify-between gap-3">
             <div class="min-w-0 space-y-0.5">
               <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
@@ -3173,7 +3128,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
               <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(rep.title)}</p>
               <p class="text-[11px] text-slate-500 truncate">${escapeHtml(rep.vehicle || "")}</p>
             </div>
-            <button type="button" onclick="event.stopPropagation(); deleteSavedReport('${rep.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete report">
+            <button type="button" data-record="${escapeHtml(rep.id)}" onclick="event.stopPropagation(); deleteSavedReport(this.dataset.record)" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete report">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
             </button>
           </div>
@@ -3488,16 +3443,13 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       const mapsQuery = `${spec.label} near ${loc}`;
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
 
-      const systemPrompt = `You are a helpful automotive advisor helping an everyday driver find the highest-rated, most trustworthy auto repair shops near their location that actually make sense for their specific vehicle and powertrain. Only recommend real shops found in Google Search results. Do NOT estimate or quote repair prices. Respond ONLY with a valid JSON array of 3 to 5 shop objects (no extra text before or after) using this exact structure:
-[{"name": "Shop Name", "website": "https://official-website-if-listed-on-google-or-empty-string", "rating": "4.9 stars (210 reviews)", "address": "Street address or neighborhood", "whyMatch": "Short plain-English reason they are a great match for this vehicle"}].
-Only put a URL in "website" if it is an actual website listed on Google for that shop (must start with https:// or http://). Never guess or invent a URL; leave "website" as "" if none is listed.`;
       const userPrompt = `Find ${typeLabel} near "${loc}" for this vehicle: ${vehCtx}.
 Recommended shop specialty: ${spec.label}.
 ${issue ? `Specific issue/service needed: ${issue}.` : ""}
 Return the JSON array of top 3 to 5 real shops with their Google-listed website URLs if available.`;
 
       try {
-        const { text, sources } = await callGeminiWithSearch(systemPrompt, userPrompt);
+        const { text, sources } = await requestCarSense("shops", userPrompt);
 
         // Try parsing structured shop JSON first
         let shops = null;
@@ -3680,6 +3632,7 @@ Return the JSON array of top 3 to 5 real shops with their Google-listed website 
         toast.classList.add("opacity-0");
       }, 2400);
     }
+    initializeCarSense();
   </script>
 </body>
 </html>
