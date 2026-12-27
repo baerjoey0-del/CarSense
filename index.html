@@ -80,7 +80,12 @@
 <style>[hidden],.hidden{display:none!important}
 :root{--ink:#13233c;--mut:#506278;--edge:#d9e2ec;--blue:#036698;--pale:#edf7ff;--paper:#fff;--base:#f5f8fc}
 #app-shell{background:var(--base);min-height:100dvh}
-header{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
+@media screen and (max-width:639px){
+  html,body{background:#0f172a!important}
+  /* Keep the iPhone status area opaque even when light content scrolls under it. */
+  body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0f172a;pointer-events:none;z-index:40}
+}
+header{background:#0f172a;padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
 /* Leave room for the rounded screen edges and the iOS home indicator. */
 :root{
   --tab-edge:clamp(14px,4.6vw,20px);
@@ -144,10 +149,10 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
 <body class="bg-slate-200 text-slate-800 min-h-screen flex justify-center">
 
   <!-- Mobile-First App Shell -->
-  <div id="app-shell" class="w-full max-w-md bg-slate-50 min-h-screen sm:min-h-[94vh] sm:my-4 sm:rounded-3xl sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col relative overflow-x-hidden">
+  <div id="app-shell" class="w-full max-w-md bg-slate-50 min-h-screen sm:min-h-[94vh] sm:mb-4 sm:rounded-b-3xl sm:shadow-2xl sm:border-x sm:border-b sm:border-slate-300/70 flex flex-col relative overflow-x-hidden">
 
     <!-- Sticky Slate Navy Header -->
-    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-4 pb-3 shadow-md sm:rounded-t-3xl">
+    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-4 pb-3 shadow-md">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <!-- CarSense Shield/Pulse Icon -->
