@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="CarSense" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M32 10L14 18v13c0 11.8 7.7 22.8 18 26 10.3-3.2 18-14.2 18-26V18L32 10z' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 32l5 5 11-11' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>CarSense — Plain-English Car Diagnostics</title>
+  <title>CarSense — Car care, one step at a time</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -77,7 +77,28 @@
       .no-print { display: none !important; }
     }
   </style>
-</head>
+<style>[hidden],.hidden{display:none!important}
+:root{--ink:#13233c;--mut:#506278;--edge:#d9e2ec;--blue:#036698;--pale:#edf7ff;--paper:#fff;--base:#f5f8fc}
+#app-shell{background:var(--base);min-height:100dvh} main{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}nav{padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;position:fixed!important}header{padding-top:calc(12px + env(safe-area-inset-top))!important}
+.nav-btn{min-height:46px;min-width:0}.nav-btn span{font-size:clamp(8px,2.55vw,10px)}.nav-btn[aria-current]{background:var(--pale);color:var(--blue)}input,textarea,select{font-size:16px!important;min-width:0}button:focus-visible,a:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px}
+.cs,.csbtn{color:var(--ink);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.cs h2{font-size:23px;line-height:1.17;font-weight:800;letter-spacing:-.04em;margin-bottom:8px}.cs h3{font-size:16px;font-weight:750;line-height:1.3}.cs p{margin:6px 0;color:var(--mut)}.cs small{font-size:12px;color:var(--mut);display:block}.cs .tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--blue);margin:5px 0 9px}
+.cs .panel,.cs.panel,.cs .tile{background:var(--paper);border:1px solid var(--edge);padding:15px;border-radius:17px;margin:12px 0;box-shadow:0 2px 4px #0f274505}
+.cs .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.cs .between{justify-content:space-between}.cs .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.cs .tile{margin:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:112px;font-weight:750;line-height:1.3;padding:13px}.cs .tile small{font-weight:450}.cs .tile i{background:var(--pale);color:var(--blue);padding:7px;border-radius:10px;margin-bottom:5px}.cs .tile:first-child{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;background:#123658;color:white;border:none;padding:17px}.cs .tile:first-child small{color:#d5ecff;grid-column:2}.cs .tile:first-child i{grid-row:span 2;margin:0;color:#73d9ff;background:#214965;padding:10px}.cs .tile:first-child:after{content:'→';grid-column:3;grid-row:1/3;align-self:center;font-size:20px}
+.cs .btn,.csbtn,.cs summary{font-size:13px;font-weight:700;border:1px solid var(--edge);border-radius:12px;padding:10px 12px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;line-height:1.35;text-align:left;color:var(--blue);background:var(--paper);margin:3px 0}
+.cs .wide,.cs summary{width:100%;justify-content:space-between}.cs summary:after{content:'+'}.cs details[open]>summary:after{content:'−'}.cs .primary{background:#066c99;color:#fff;border-color:transparent}.cs .red{color:#b32039;background:#fff1f3;border-color:#fecdd3}.cs .on,.cs .btn[aria-pressed=true]{background:var(--pale);border-color:#0284c7}.cs .btn:active,.cs .tile:active{transform:translateY(1px)}.cs button:disabled{opacity:.55}.cs .note,.cs.note{background:var(--pale);padding:12px 14px;border-radius:12px;font-size:13px;color:var(--ink);border-left:3px solid #0284c7;line-height:1.55;margin:10px 0}.cs .note b{display:block;margin-bottom:2px}.cs .warn{background:#fff5db;color:#683608;border-color:#e99418}
+.cs input:not([type=checkbox]),.cs textarea,.cs select{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:10px;width:100%;padding:10px;margin:5px 0 8px}.cs label{display:block;margin:8px 0;font-size:13px;font-weight:600}.cs input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:8px;accent-color:#036998}.cs progress{width:100%;height:9px;accent-color:var(--blue)}.cs .sketch{width:100%;height:134px;background:var(--pale);color:var(--blue);border-radius:12px;margin:12px 0}.cs img,.cs video,.cs audio{max-width:100%;border-radius:10px}.cs .frame{display:inline-block;position:relative;margin-top:10px}.cs .pin{position:absolute;transform:translate(-50%,-50%);border:3px solid white;width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 3px #f97316;pointer-events:none}.cs a:not(.btn){text-decoration:underline;color:var(--blue)}.cs hr{border-color:var(--edge);margin:12px 0}#toast{white-space:normal;max-width:92vw;width:max-content;bottom:95px}
+html{overflow-wrap:anywhere}.cs .row>*{min-width:0}.cs input,.cs textarea,.cs select{font-size:16px}.cs .tile{text-align:left}.night nav .nav-btn[aria-current] span,.night header button[class*="bg-sky-500"] span{color:var(--blue)!important}
+.night [class*="bg-sky-50/"] :is(span,p,strong){color:var(--ink)!important}
+.night button[class*="bg-sky-50/"]{color:var(--blue)!important}
+.night :is(.bg-sky-50,.bg-amber-50,.bg-rose-50,.bg-emerald-50) :is(p,span,strong){color:#13233c!important}
+.night nav .nav-btn[aria-current]{background:var(--pale)!important}
+#category-grid button{overflow-wrap:normal;hyphens:auto}html[lang=es] #category-grid button{font-size:11px;padding:10px 7px}
+#interview{scroll-margin-top:88px}.cs .warn{color:#7f1d1d!important;background:#fff2ed!important}
+html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#80d6ff;--pale:#163650;--paper:#15243a;--base:#0c1727}
+.night body,.night #app-shell{background:var(--base)!important;color:var(--ink)}.night :is(.bg-white,.bg-slate-50,.bg-slate-100,nav,.bg-slate-200,input,select,textarea){background:var(--paper)!important;color:var(--ink)!important;border-color:var(--edge)!important}.night :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.text-slate-500,.text-slate-400){color:var(--ink)!important}.night :is(.bg-amber-50,.bg-amber-100,.bg-sky-50,.bg-rose-50,.bg-emerald-50,.bg-amber-500) :is(p,span,strong){color:#14213a!important}.night .cs .note:not(.warn){color:var(--ink)}.night .cs .tile:first-child{background:#14557d}
+@media print{.cs:not(#handoff-modal *){display:none!important}}
+</style></head>
 <body class="bg-slate-200 text-slate-800 min-h-screen flex justify-center">
 
   <!-- Mobile-First App Shell -->
@@ -95,7 +116,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-base font-extrabold tracking-tight leading-tight">CarSense</h1>
-            <p class="text-[11px] text-slate-400 truncate">Plain-English Car Diagnostics</p>
+            <p class="text-[11px] text-slate-400 truncate">Car care, one step at a time</p>
           </div>
         </div>
 
@@ -149,12 +170,14 @@
 
     <!-- Main Scrollable Content Area -->
     <main class="flex-1 px-4 pt-4 pb-28 space-y-4 overflow-y-auto">
+<div id="scope" class="cs note" hidden>CarSense offers possible next checks. It is not a certified technician and cannot diagnose your vehicle or certify it is safe to drive.</div>
+<div id="tab-home" class="cs"></div>
 
       <!-- ==================== TAB 1: OBD-II CODE LOOKUP ==================== -->
-      <div id="tab-code" class="space-y-4 animate-fade-in">
+      <div id="tab-code" class="hidden space-y-4 animate-fade-in"><div class="cs" id="code-tools"></div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
           <div>
-            <h2 class="text-base font-bold text-slate-900">OBD-II Code Translator</h2>
+            <h2 class="text-base font-bold text-slate-900">Explain a scanner code</h2>
             <p class="text-xs text-slate-500 mt-0.5">Enter one or more codes from a scan tool (e.g. P0420, or P0171 + P0174).</p>
           </div>
 
@@ -176,7 +199,7 @@
                 type="button"
                 onclick="addCodeFromInput()"
                 class="px-3.5 py-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition shrink-0"
-                title="Queue another code to diagnose together"
+                title="Add another code"
               >
                 + Add
               </button>
@@ -211,7 +234,7 @@
         <div id="code-loading" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-3 animate-fade-in">
           <div class="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
           <div>
-            <p class="text-sm font-semibold text-slate-800">Checking diagnostic data...</p>
+            <p class="text-sm font-semibold text-slate-800">Organizing your clues…</p>
             <p class="text-xs text-slate-500 mt-0.5">Translating code into plain English</p>
           </div>
         </div>
@@ -227,10 +250,10 @@
       </div>
 
       <!-- ==================== TAB 2: SYMPTOM TRIAGE ==================== -->
-      <div id="tab-symptom" class="hidden space-y-4 animate-fade-in">
+      <div id="tab-symptom" class="hidden space-y-4 animate-fade-in"><div class="cs" id="sym-tools"></div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Symptom Triage</h2>
+            <h2 class="text-base font-bold text-slate-900">Describe a problem</h2>
             <p class="text-xs text-slate-500 mt-0.5">Tell us what you're noticing—no car jargon needed.</p>
           </div>
 
@@ -284,8 +307,8 @@
         <div id="symptom-loading" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-3 animate-fade-in">
           <div class="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
           <div>
-            <p class="text-sm font-semibold text-slate-800">Checking diagnostic data...</p>
-            <p class="text-xs text-slate-500 mt-0.5">Reviewing safety level and likely causes</p>
+            <p class="text-sm font-semibold text-slate-800">Organizing your clues…</p>
+            <p class="text-xs text-slate-500 mt-0.5">Reviewing possible causes and next checks</p>
           </div>
         </div>
 
@@ -300,7 +323,7 @@
       </div>
 
       <!-- ==================== TAB 3: DASHBOARD WARNING LIGHTS ==================== -->
-      <div id="tab-lights" class="hidden space-y-4 animate-fade-in">
+      <div id="tab-lights" class="hidden space-y-4 animate-fade-in"><div class="cs" id="light-tools"></div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">Dashboard Light Decoder</h2>
@@ -320,7 +343,7 @@
       </div>
 
       <!-- ==================== TAB 4: SPECS & TSBs ==================== -->
-      <div id="tab-service" class="hidden space-y-4 animate-fade-in">
+      <div id="tab-service" class="hidden space-y-4 animate-fade-in"><div class="cs" id="service-tools"></div>
         <!-- Empty Vehicle Prompt -->
         <div id="service-no-vehicle" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-3">
           <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
@@ -329,8 +352,8 @@
             </svg>
           </div>
           <div>
-            <h2 class="text-base font-bold text-slate-900">Manufacturer Literature &amp; Log Book</h2>
-            <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Set your vehicle (1998–present) to track maintenance history, pull official NHTSA recalls, TSBs/FSAs/GSBs, and common maintenance specs.</p>
+            <h2 class="text-base font-bold text-slate-900">Maintenance & recalls</h2>
+            <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Set your vehicle (1998–present) to track maintenance history, pull official NHTSA recalls, service notices, and common maintenance specs.</p>
           </div>
           <button type="button" onclick="openVehicleModal()" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
             Set Up My Vehicle
@@ -344,13 +367,13 @@
               Log Book
             </button>
             <button type="button" id="stab-btn-specs" onclick="switchServiceSubTab('specs')" class="py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition text-slate-600 hover:bg-slate-50">
-              Common Maintenance Specs
+              Manuals &amp; specs
             </button>
             <button type="button" id="stab-btn-recalls" onclick="switchServiceSubTab('recalls')" class="py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition text-slate-600 hover:bg-slate-50">
               NHTSA Recalls
             </button>
             <button type="button" id="stab-btn-tsbs" onclick="switchServiceSubTab('tsbs')" class="py-2 px-2 rounded-xl text-[11px] font-bold leading-tight transition text-slate-600 hover:bg-slate-50">
-              TSBs / FSAs
+              Service bulletins
             </button>
           </div>
 
@@ -361,9 +384,9 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
               </div>
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Enter a VIN to check recalls</h3>
+                <h3 class="text-sm font-bold text-slate-900">Is your vehicle affected?</h3>
                 <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-                  You entered <strong id="recalls-ymm-label" class="text-slate-800">your vehicle</strong> by Year, Make, and Model. <strong>You need to enter a 17-character VIN for it to show active recalls</strong>—Year, Make, and Model alone cannot verify which recalls are active on your specific vehicle.
+                  Check <strong id="recalls-ymm-label"></strong> by vehicle identification number (VIN) at <a class="underline" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">NHTSA</a>. Model recalls alone cannot confirm an open recall.
                 </p>
               </div>
               <button type="button" onclick="openVehicleModal('vin')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
@@ -375,7 +398,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">Official NHTSA Safety Recalls</h3>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Live data from the U.S. Dept. of Transportation.</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Results cover this year, make and model. Check the VIN with NHTSA to confirm open recalls.</p>
                 </div>
                 <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase shrink-0">VIN entered</span>
               </div>
@@ -403,12 +426,12 @@
             <div id="recalls-result" class="space-y-2.5"></div>
           </div>
 
-          <!-- SUB-TAB 2: TSBs / FSAs / GSBs -->
+          <!-- SUB-TAB 2: Service bulletins / GSBs -->
           <div id="stab-tsbs" class="hidden space-y-3">
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Manufacturer TSBs, FSAs &amp; GSBs</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">Searches real-time manufacturer service bulletins &amp; field actions for your exact powertrain.</p>
+                <h3 class="text-sm font-bold text-slate-900">Manufacturer service notices</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Look for possible matches. Ask the manufacturer to check applicability by VIN.</p>
               </div>
               <div class="flex gap-2">
                 <input
@@ -420,7 +443,7 @@
               </div>
               <button type="button" id="fetch-tsbs-btn" onclick="fetchGroundedBulletins()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
-                <span>Search Bulletins (TSB / FSA / GSB)</span>
+                <span>Find service notices</span>
               </button>
             </div>
             <div id="tsbs-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
@@ -434,17 +457,17 @@
           <div id="stab-specs" class="hidden space-y-3">
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Common Maintenance Specs</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">Engine oil, coolant, transmission capacities, lug nut &amp; drain plug torque specs.</p>
+                <h3 class="text-sm font-bold text-slate-900">Manuals &amp; specs</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Look up manufacturer sources. Verify your engine and model before using any specifications.</p>
               </div>
               <button type="button" id="fetch-specs-btn" onclick="fetchMaintenanceSpecs()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085" /></svg>
-                <span>Load Common Maintenance Specs</span>
+                <span>Find manual sources</span>
               </button>
             </div>
             <div id="specs-loading" class="hidden bg-white rounded-2xl p-5 border border-slate-200 text-center space-y-2">
               <div class="w-8 h-8 mx-auto rounded-full border-4 border-slate-200 border-t-sky-500 animate-spin"></div>
-              <p class="text-xs font-semibold text-slate-700">Loading common maintenance specs...</p>
+              <p class="text-xs font-semibold text-slate-700">Looking for manual sources...</p>
             </div>
             <div id="specs-result" class="space-y-3"></div>
           </div>
@@ -531,7 +554,7 @@
       </div>
 
       <!-- ==================== TAB 5: SAVED REPORTS ==================== -->
-      <div id="tab-saved" class="hidden space-y-3 animate-fade-in">
+      <div id="tab-saved" class="hidden space-y-3 animate-fade-in"><div class="cs" id="saved-tools"></div>
         <div class="flex items-center justify-between gap-2 px-1">
           <div>
             <h2 class="text-base font-bold text-slate-900">Saved Reports</h2>
@@ -551,13 +574,13 @@
 
       <!-- Unobtrusive Safety Disclaimer -->
       <p class="text-[11px] text-center text-slate-400 px-3 pt-2 leading-relaxed">
-        CarSense provides plain-English guidance to help you make informed decisions. Always trust your instincts—if your vehicle feels unsafe, pull over and consult a certified mechanic.
+        Use while safely parked. CarSense helps you prepare questions for a certified technician. It cannot diagnose your vehicle or verify driving safety.
       </p>
     </main>
 
     <!-- Sticky Bottom Navigation Bar (5 Tabs) -->
     <nav class="fixed sm:sticky bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-2 z-30 sm:rounded-b-3xl">
-      <div class="grid grid-cols-5 gap-1">
+      <div class="grid grid-cols-6 gap-0"><button id="nav-home" class="nav-btn flex flex-col items-center justify-center rounded-xl" onclick="switchTab('home')"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 10L12 3 21 10v10h-6v-6H9v6H3Z"/></svg><span class="text-[10px] font-semibold mt-0.5">Home</span></button>
         <button type="button" onclick="switchTab('code')" id="nav-code" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-sky-600 bg-sky-50/80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
@@ -655,7 +678,7 @@
         <div class="p-4 overflow-y-auto space-y-4 flex-1">
 
           <!-- ===== VEHICLE TAB 1: VIN DECODER ===== -->
-          <div id="vtab-vin" class="space-y-3.5">
+          <div id="vtab-vin" class="space-y-3.5"><button class="csbtn" onclick="closeVehicleModal();openMedia(3)">Scan a VIN photo</button>
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <label for="vin-input" class="text-xs font-bold text-slate-800">17-Character VIN</label>
@@ -839,7 +862,7 @@
               </div>
 
               <p class="text-[11px] text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100 leading-relaxed">
-                <strong class="text-slate-700">Not sure which engine you have?</strong> Switch to the <button type="button" onclick="switchVehicleTab('vin')" class="text-sky-600 font-bold underline">VIN Decoder</button> tab—it finds your exact engine automatically!
+                <strong class="text-slate-700">Not sure which engine you have?</strong> Switch to the <button type="button" onclick="switchVehicleTab('vin')" class="text-sky-600 font-bold underline">VIN Decoder</button> tab—it may help identify your engine.
               </p>
 
               <button type="button" onclick="saveManualVehicle()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
@@ -1062,9 +1085,12 @@
     }));
 
     function switchTab(tab) {
-      const tabs = ["code","symptom","lights","service","saved"];
+      const tabs = ["home","code","symptom","lights","service","saved"];
       if (!tabs.includes(tab)) return;
       state.activeTab = tab;
+      if(tab==="home") renderHome();
+      else { cancelAudio(); if(tab==="service") renderDue(); }
+      document.getElementById('scope').hidden=tab==="home";
       for (const key of tabs) {
         const active = key === tab;
         const button = document.getElementById("nav-"+key);
@@ -1092,10 +1118,10 @@
       renderQueuedCodes();
       renderSymptomControls();
       renderSavedList();
-      switchTab("code");
+      switchTab("home");
     }
 
-    async function requestCarSense(task, prompt) {
+    async function requestCarSense(task, prompt, media) {
       if (location.protocol === "file:") {
         throw new Error("Open the deployed CarSense website to use AI features.");
       }
@@ -1105,7 +1131,7 @@
         response = await fetch("/api/gemini", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({task, prompt})
+          body: JSON.stringify({task, prompt, media, lang: prefs.lang})
         });
       } catch {
         throw new Error("Unable to reach CarSense. Check your connection and retry.");
@@ -1199,6 +1225,10 @@
     }
 
     function persistVehicle(vehData) {
+      if(!state.editingNewVehicle&&state.vehicle){
+        const old=state.vehicle,changed=['make','model','year'].some(k=>String(old[k]).toLowerCase()!==String(vehData[k]).toLowerCase())||(old.vin&&vehData.vin&&old.vin!==vehData.vin);
+        if(changed)state.editingNewVehicle=true;
+      }
       const id = (!state.editingNewVehicle && state.activeVehicleId)
         ? state.activeVehicleId
         : `veh_${Date.now()}`;
@@ -1220,6 +1250,8 @@
     function updateVehicleUI() {
       if (displayedVehicle !== state.vehicle) {
         displayedVehicle = state.vehicle;
+        resetCase();
+        updateSavedCountBadge(); renderSavedList();
         for (const id of ["specs-result","tsbs-result","recalls-result","shop-results","code-result","symptom-result"]) {
           document.getElementById(id).replaceChildren();
         }
@@ -1241,8 +1273,8 @@
         const mileageStr = formatMileage(state.vehicle.mileage);
         const subParts = [state.vehicle.drivetrain, mileageStr].filter(Boolean);
         sublabel.textContent = subParts.length
-          ? `${subParts.join(" • ")} • Tailoring diagnostics to this vehicle`
-          : "Tailoring diagnostics to your exact vehicle";
+          ? `${subParts.join(" • ")} • Guidance for this vehicle`
+          : "Guidance for this vehicle";
         editBtn.textContent = state.garage.length > 1 ? "Switch" : "Edit";
         clearBtn.classList.remove("hidden");
         vinBadge.classList.toggle("hidden", !state.vehicle.vin);
@@ -1270,7 +1302,7 @@
       }
 
       syncServiceTabState();
-      renderDashLights();
+      renderDashLights(); refreshExtras();
     }
 
     function clearVehicle() {
@@ -1410,6 +1442,7 @@
     }
 
     function removeGarageVehicle(id) {
+      if(!confirm(T("Remove this vehicle from the garage? Its history will no longer be visible. Back up first if you need it.","¿Quitar el vehículo? Su historial ya no estará visible. Guarda una copia primero.")))return;
       state.garage = state.garage.filter(v => v.id !== id);
       if (state.activeVehicleId === id) {
         state.activeVehicleId = state.garage[0]?.id ?? null;
@@ -1711,7 +1744,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-200"></span>
               <span class="text-xs font-extrabold uppercase tracking-wider">Lower urgency • Verify before driving</span>
             </div>
-            <p class="text-xs text-emerald-50 leading-relaxed">${escapeHtml(summaryText || "Safe for normal driving, though worth checking when convenient.")}</p>
+            <p class="text-xs text-emerald-50 leading-relaxed">${escapeHtml(summaryText || "Ask a qualified technician to assess the vehicle.")}</p>
           </div>
         `;
       }
@@ -1721,7 +1754,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
             <span class="text-xs font-extrabold uppercase tracking-wider">Schedule Service Soon</span>
           </div>
-          <p class="text-xs text-amber-950 leading-relaxed">${escapeHtml(summaryText || "Drivable for short trips, but have a trusted shop inspect it soon.")}</p>
+          <p class="text-xs text-amber-950 leading-relaxed">${escapeHtml(summaryText || "Request an inspection. Driving safety cannot be determined here.")}</p>
         </div>
       `;
     }
@@ -1828,10 +1861,10 @@
 
       const userPrompt = `Vehicle context: ${vehCtx}
 OBD-II Code(s): ${codes.join(", ")}
-${isMulti ? "Explain the shared root cause connecting these codes together, plus a brief plain-English breakdown for each individual code." : "Translate this code into plain English."}`;
+${isMulti ? "Explain whether these codes could be related without assuming a common fault, plus a brief plain-English breakdown for each individual code." : "Translate this code into plain English."}`;
 
       try {
-        const data = await requestCarSense("codes", userPrompt);
+        const requestedFor=scopeKey();const data = await requestCarSense("codes", userPrompt);if(requestedFor!==scopeKey())return;
         data.codes = codes;
         state.lastCodeResult = data;
         resultEl.innerHTML = buildCodeResultHTML(data, false);
@@ -1850,7 +1883,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
       const codeList = data.codes || [];
       const primaryCode = codeList[0] || "OBD-II";
       return `
-        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}
+        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}${adviceBox(data,isSavedView)}
 
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
@@ -1858,7 +1891,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
               <div class="flex flex-wrap gap-1 mb-1">
                 ${codeList.map(c => `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-[11px] font-bold">${escapeHtml(c)}</span>`).join("")}
               </div>
-              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(data.title || "OBD-II Diagnostic Summary")}</h3>
+              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(data.title || "Code overview")}</h3>
             </div>
             ${!isSavedView ? `
               <button type="button" onclick="saveLastCodeReport()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold shrink-0 transition">
@@ -1871,7 +1904,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
 
           ${data.combinedRootCause && codeList.length > 1 ? `
             <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Why These Codes Appear Together</p>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">How these codes might relate</p>
               <p class="text-xs text-sky-950 leading-relaxed">${escapeHtml(data.combinedRootCause)}</p>
             </div>
           ` : ""}
@@ -1889,7 +1922,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
           ` : ""}
 
           <div class="space-y-1.5">
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Most Common Causes</h4>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Possibilities to explore</h4>
             <ul class="space-y-1.5">
               ${(data.commonCauses || []).map(c => `
                 <li class="flex items-start gap-2 text-xs text-slate-700">
@@ -1901,7 +1934,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
           </div>
 
           <div class="space-y-1.5">
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Safe Quick Checks You Can Do</h4>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">What to observe while parked</h4>
             <ul class="space-y-1.5">
               ${(data.safeQuickChecks || []).map(c => `
                 <li class="flex items-start gap-2 text-xs text-slate-700">
@@ -1927,7 +1960,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
           ${!isSavedView ? `
             <div class="pt-2 border-t border-slate-100 space-y-2">
               <button type="button" data-arg="${escapeHtml(primaryCode)}" onclick="jumpToTsbsForCode(this.dataset.arg)" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 hover:text-sky-700 text-xs font-bold transition">
-                Check Manufacturer TSBs / FSAs for ${escapeHtml(primaryCode)} →
+                Check Manufacturer Service bulletins for ${escapeHtml(primaryCode)} →
               </button>
               <button type="button" data-arg="${escapeHtml(codeList.join(", "))} diagnostic" onclick="openShopFinderModal(this.dataset.arg)" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
                 Find a Top-Rated Shop Near Me →
@@ -1943,6 +1976,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
       const d = state.lastCodeResult;
       const title = `${(d.codes || []).join(" + ")} — ${d.title || "Code Report"}`;
       state.savedReports.unshift({
+        vehicleId: state.activeVehicleId,
         id: `rep_${Date.now()}`,
         type: "code",
         title,
@@ -1981,7 +2015,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
         `;
       }).join("");
 
-      timingWrap.innerHTML = TIMING_OPTIONS.map(t => {
+      timingWrap.innerHTML = (state.selectedCategory==="No Start"?["Cold start","When warm","After parking","Intermittent","Constant"]:TIMING_OPTIONS).map(t => {
         const active = state.selectedTimings.has(t);
         return `
           <button
@@ -1998,7 +2032,7 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
         `;
       }).join("");
 
-      renderFluidLeakGuide();
+      renderFluidLeakGuide(); renderInterview();
     }
 
     function renderFluidLeakGuide() {
@@ -2054,10 +2088,11 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
 
     function selectFluidColor(colorId) {
       state.selectedFluidColor = state.selectedFluidColor === colorId ? null : colorId;
-      renderFluidLeakGuide();
+      renderFluidLeakGuide(); renderInterview();
     }
 
-    function selectCategory(catId) {
+    function selectCategory(catId) { if(catId!==state.selectedCategory)requestAnimationFrame(()=>el("interview")?.scrollIntoView({block:"nearest",behavior:"smooth"}));
+      interview=[];state.selectedTimings.clear();
       state.selectedCategory = state.selectedCategory === catId ? null : catId;
       if (state.selectedCategory !== "Fluid Leak") {
         state.selectedFluidColor = null;
@@ -2077,7 +2112,8 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
     async function handleSymptomTriage(isFollowUp = false) {
       const notes = document.getElementById("symptom-notes").value.trim();
       const followUpInput = document.getElementById("symptom-followup-input");
-      const followUpText = isFollowUp && followUpInput ? followUpInput.value.trim() : "";
+      const guided=answersText();
+      const followUpText=isFollowUp?[state.lastSymptomResult?.followups,followUpInput?.value.trim()].filter(Boolean).join(" · ").slice(-1800):"";
 
       const errBox = document.getElementById("symptom-error");
       const errMsg = document.getElementById("symptom-error-msg");
@@ -2107,12 +2143,17 @@ ${isMulti ? "Explain the shared root cause connecting these codes together, plus
       const userPrompt = `Vehicle context: ${vehCtx}
 Category: ${state.selectedCategory || "Not selected"}${fluidLine}
 When it happens: ${timings}
+Guided answers: ${guided}
 Driver's description: ${notes || "None provided"}
 ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""}`;
 
       try {
-        const data = await requestCarSense("symptoms", userPrompt);
-        state.lastSymptomResult = data;
+        const requestedFor=scopeKey();const data = await requestCarSense("symptoms", userPrompt);if(requestedFor!==scopeKey())return;
+        data.context=[notes,guided,timings==='Not specified'?'':timings,followUpText].filter(Boolean).join(" · ");
+        if(['Brakes','Steering','Overheating','Smoke or Smell'].includes(state.selectedCategory)||state.selectedCategory==='Warning Light'&&interview[0]?.i===1){
+          data.urgency="stop";data.urgencySummary=T("Stop somewhere safe and get professional help. Do not try to reproduce this symptom.","Detente en un lugar seguro y pide ayuda profesional. No repitas la falla.");
+        }
+        data.followups=followUpText; state.lastSymptomResult = data;
         resultEl.innerHTML = buildSymptomResultHTML(data, false);
         resultEl.classList.remove("hidden");
       } catch (err) {
@@ -2128,7 +2169,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
     function buildSymptomResultHTML(data, isSavedView = false) {
       const scriptId = isSavedView ? "saved-advisor-script" : "live-advisor-script";
       return `
-        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}
+        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}${adviceBox(data,isSavedView)}
 
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
@@ -2141,7 +2182,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           </div>
 
           <div class="space-y-2">
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Most Likely Causes</h4>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Possibilities to explore</h4>
             ${(data.likelyCauses || []).map(item => `
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-0.5">
                 <p class="text-xs font-bold text-slate-900">${escapeHtml(item.cause)}</p>
@@ -2151,7 +2192,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           </div>
 
           <div class="space-y-1.5">
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Safe Things to Check</h4>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">What to observe while parked</h4>
             <ul class="space-y-1.5">
               ${(data.safeChecks || []).map(c => `
                 <li class="flex items-start gap-2 text-xs text-slate-700">
@@ -2194,6 +2235,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       if (!state.lastSymptomResult) return;
       const d = state.lastSymptomResult;
       state.savedReports.unshift({
+        vehicleId: state.activeVehicleId,
         id: `rep_${Date.now()}`,
         type: "symptom",
         title: d.summaryTitle || state.selectedCategory || "Symptom Check",
@@ -2313,7 +2355,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function triageFromDashLight(promptText) {
+    function triageFromDashLight(promptText) { interview=[]; state.selectedTimings.clear();
       state.selectedCategory = "Warning Light";
       document.getElementById("symptom-notes").value = promptText;
       renderSymptomControls();
@@ -2578,71 +2620,11 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       const vehCtx = getVehiclePromptContext();
       const hasMileage = Boolean(state.vehicle?.mileage);
 
-      const userPrompt = `Provide common maintenance specs for: ${vehCtx}. Include engine oil capacity & weight, coolant type & capacity, transmission fluid, lug nut torque, oil drain plug torque, and key maintenance intervals.${hasMileage ? " Also include a short mileageDueNote summarizing what maintenance is due around this mileage and whether factory powertrain/emissions warranty may still apply." : ""}`;
-
       try {
-        const data = await requestCarSense("specs", userPrompt);
-        const mileageBanner = data.mileageDueNote ? `
-          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-1">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Due Around ${escapeHtml(formatMileage(state.vehicle?.mileage) || "Your Mileage")}</p>
-            <p class="text-xs text-sky-950 leading-relaxed">${escapeHtml(data.mileageDueNote)}</p>
-          </div>
-        ` : "";
-
-        resultEl.innerHTML = `
-          ${mileageBanner}
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Fluid Capacities &amp; Types</h4>
-            <div class="space-y-2">
-              ${(data.fluids || []).map(f => `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
-                  <div>
-                    <p class="text-xs font-bold text-slate-900">${escapeHtml(f.item)}</p>
-                    <p class="text-[11px] text-slate-500">${escapeHtml(f.spec)}</p>
-                  </div>
-                  <span class="text-xs font-extrabold text-sky-700 shrink-0">${escapeHtml(f.capacity)}</span>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Common Torque Specs</h4>
-            <div class="space-y-1.5">
-              ${(data.torques || []).map(t => `
-                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0 text-xs">
-                  <span class="font-medium text-slate-700">${escapeHtml(t.fastener)}</span>
-                  <span class="font-mono font-bold text-slate-900">${escapeHtml(t.spec)}</span>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Key Maintenance Intervals</h4>
-            <div class="space-y-1.5">
-              ${(data.intervals || []).map(i => `
-                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0 text-xs">
-                  <span class="font-medium text-slate-700">${escapeHtml(i.service)}</span>
-                  <span class="font-bold text-emerald-700 text-right">${escapeHtml(i.interval)}</span>
-                </div>
-              `).join("")}
-            </div>
-            ${data.techNote ? `<p class="text-[11px] text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100">${escapeHtml(data.techNote)}</p>` : ""}
-          </div>
-        `;
-      } catch (err) {
-        resultEl.innerHTML = `
-          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800">
-            <p class="font-bold">Could not load common maintenance specs</p>
-            <p class="text-[11px] mt-0.5">${escapeHtml(err.message)}</p>
-          </div>
-        `;
-      } finally {
-        loading.classList.add("hidden");
-        btn.disabled = false;
-        btn.classList.remove("opacity-60");
-      }
+        const requestedFor=scopeKey();const result=await requestCarSense("references","Find service specifications and maintenance manuals for "+vehCtx);if(requestedFor!==scopeKey())return;
+        resultEl.innerHTML='<div class="cs panel">'+referenceHTML(result)+'</div>';
+      } catch(err){ resultEl.textContent=err.message; }
+      finally { btn.disabled=false;btn.classList.remove("opacity-60");loading.classList.add("hidden"); }
     }
 
     // =========================================================================
@@ -3039,7 +3021,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       btn.disabled = true;
       btn.classList.add("opacity-60");
 
-      statusEl.textContent = "Pulling factory maintenance intervals for your exact vehicle...";
+      statusEl.textContent = "Looking for suggested intervals to verify in your manual…";
       statusEl.className = "text-[11px] font-medium text-center px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700";
       statusEl.classList.remove("hidden");
 
@@ -3048,7 +3030,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       const userPrompt = `Provide 10 to 12 key factory-recommended recurring maintenance services and their exact numeric mileage and month intervals for: ${vehCtx}.`;
 
       try {
-        const data = await requestCarSense("schedule", userPrompt);
+        const requestedFor=scopeKey();const data = await requestCarSense("schedule", userPrompt);if(requestedFor!==scopeKey())return;
         if (Array.isArray(data.items) && data.items.length) {
           state.maintSchedules[key] = data.items.map(item => {
             const hint = getAsNeededHint(item.service);
@@ -3099,14 +3081,14 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
 
     function updateSavedCountBadge() {
       const el = document.getElementById("header-saved-count");
-      if (el) el.textContent = state.savedReports.length;
+      if (el) el.textContent = vehicleReports().length;
     }
 
     function renderSavedList() {
       const list = document.getElementById("saved-list");
       if (!list) return;
 
-      if (!state.savedReports.length) {
+      if (!vehicleReports().length) {
         list.innerHTML = `
           <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 text-center space-y-2">
             <p class="text-sm font-bold text-slate-800">No saved reports yet</p>
@@ -3116,7 +3098,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
         return;
       }
 
-      list.innerHTML = state.savedReports.map(rep => {
+      list.innerHTML = vehicleReports().map(rep => {
         const dotColor = rep.urgency === "stop" ? "bg-rose-500" : rep.urgency === "safe" ? "bg-emerald-500" : "bg-amber-500";
         return `
           <div data-record="${escapeHtml(rep.id)}" onclick="openSavedReport(this.dataset.record)" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-sky-300 cursor-pointer transition flex items-center justify-between gap-3">
@@ -3171,13 +3153,13 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       const vin = state.vehicle?.vin ? `VIN: ${state.vehicle.vin}` : "VIN: Not provided";
       const mileage = formatMileage(state.vehicle?.mileage) ? `Mileage: ${formatMileage(state.vehicle.mileage)}` : "Mileage: Not provided";
       const note = (document.getElementById("handoff-custom-note")?.value || "").trim();
-      const codes = state.savedReports.filter(r => r.type === "code");
-      const symptoms = state.savedReports.filter(r => r.type === "symptom");
+      const codes = vehicleReports().filter(r => state.activeVehicleId && r.type === "code");
+      const symptoms = vehicleReports().filter(r => state.activeVehicleId && r.type === "symptom");
       const mKey = getVehicleMaintKey();
       const recentMaint = (mKey && Array.isArray(state.maintLogs[mKey]) ? state.maintLogs[mKey] : []).slice(0, 4);
 
       const lines = [
-        "CARSENSE — DRIVER SHOP HANDOFF SHEET",
+        "CARSENSE • DRIVER OBSERVATIONS • Not a diagnosis",
         `Date: ${new Date().toLocaleDateString()}`,
         `Vehicle: ${veh}`,
         vin,
@@ -3196,7 +3178,8 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       if (symptoms.length) {
         symptoms.forEach(s => {
           lines.push(`- ${s.title}`);
-          if (s.data?.advisorScript) lines.push(`  "${s.data.advisorScript}"`);
+          if(s.data?.context)lines.push(s.data.context);
+            if (s.data?.advisorScript) lines.push(`  "${s.data.advisorScript}"`);
         });
       } else {
         lines.push("- None saved");
@@ -3223,15 +3206,15 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       const vin = state.vehicle?.vin || "Not entered";
       const mileage = formatMileage(state.vehicle?.mileage) || "Not entered";
       const note = (document.getElementById("handoff-custom-note")?.value || "").trim();
-      const codes = state.savedReports.filter(r => r.type === "code");
-      const symptoms = state.savedReports.filter(r => r.type === "symptom");
+      const codes = vehicleReports().filter(r => state.activeVehicleId && r.type === "code");
+      const symptoms = vehicleReports().filter(r => state.activeVehicleId && r.type === "symptom");
       const mKey = getVehicleMaintKey();
       const recentMaint = (mKey && Array.isArray(state.maintLogs[mKey]) ? state.maintLogs[mKey] : []).slice(0, 4);
 
       box.innerHTML = `
         <div class="border-b border-slate-200 pb-2.5 flex items-start justify-between">
           <div>
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">CarSense Handoff Sheet</p>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">Driver observations • Not a diagnosis</p>
             <h4 class="text-sm font-extrabold text-slate-900 mt-0.5">${escapeHtml(veh)}</h4>
             <p class="text-[11px] font-mono text-slate-500">VIN: ${escapeHtml(vin)}</p>
             <p class="text-[11px] text-slate-500">Odometer: ${escapeHtml(mileage)}</p>
@@ -3252,7 +3235,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
             ? symptoms.map(s => `
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
                   <p class="text-xs font-bold text-slate-900">${escapeHtml(s.title)}</p>
-                  ${s.data?.advisorScript ? `<p class="text-[11px] text-slate-600 italic">"${escapeHtml(s.data.advisorScript)}"</p>` : ""}
+                  ${s.data?.context?"<p>"+esc(s.data.context)+"</p>":""}${s.data?.advisorScript ? `<p class="text-[11px] text-slate-600 italic">"${escapeHtml(s.data.advisorScript)}"</p>` : ""}
                 </div>
               `).join("")
             : `<p class="text-xs text-slate-400 italic">No symptoms saved yet.</p>`}
@@ -3632,7 +3615,636 @@ Return the JSON array of top 3 to 5 real shops with their Google-listed website 
         toast.classList.add("opacity-0");
       }, 2400);
     }
+
+const el=id=>document.getElementById(id), esc=escapeHtml;
+const readLocal=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const prefs=readLocal("carsense.prefs",{lang:"en",level:0,tools:[]});
+const es=()=>prefs.lang==='es', T=(en,sp)=>es()?sp:en;
+let book=readLocal('carsense.book',{}),currentPage='',interview=[],mediaMode=0,soundStop=null;
+const scopeKey=()=>state.activeVehicleId||'unassigned';
+function records(){return book[scopeKey()]??={items:[],expenses:[],reminders:[],jobs:{},checks:{},warranty:{},members:[]}}
+function persist(){try{localStorage.setItem('carsense.book',JSON.stringify(book));localStorage.setItem('carsense.prefs',JSON.stringify(prefs));return true}catch{showToast(T('Storage full. Export a backup first.','Espacio insuficiente. Exporta una copia.'));return false}}
+function vehicleReports(){return state.savedReports.filter(r=>Object.hasOwn(r,'vehicleId')? r.vehicleId===state.activeVehicleId : !state.vehicle)}
+const btn=(label,action,cls='')=>`<button type="button" class="btn ${cls}" onclick="${esc(action)}">${label}</button>`;
+const link=(title,url)=>`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`;
+const note=(txt,warn=false)=>`<div class="note ${warn?'warn':''}">${txt}</div>`;
+const panel=body=>`<section class="panel">${body}</section>`;
+const pageTitle=(s)=>`<div class="row between">${btn(T('‹ Home','‹ Inicio'),"switchTab('home')")}<small>${esc(getVehicleString()||T('No vehicle selected','Sin vehículo'))}</small></div><h2>${s}</h2>`;
+function mount(s){el('tab-home').innerHTML=s}
+function go(page){
+ cancelAudio();currentPage=page;
+ if(state.activeTab!=='home'){switchTab('home');currentPage=page}
+ const views={guide:renderDIY,media:mediaPage,kit:toolbox,garage:garagePage,terms:glossary,help:roadside,backup:backupPage};
+ views[page]();document.querySelector('main').scrollTop=0;window.scrollTo(0,0);
+}
+function openMedia(i){mediaMode=i;go('media')}
+function caution(){return note(T('<b>Let’s narrow it down.</b>CarSense suggests what to check next. It is not a certified technician, cannot diagnose your vehicle and cannot tell you it’s safe to drive.','<b>Vamos paso a paso.</b>CarSense sugiere qué revisar. No es un técnico certificado, no diagnostica tu vehículo ni determina si es seguro conducir.'))}
+function cancelAudio(){window.speechSynthesis?.cancel();soundStop?.();soundStop=null;if(typeof stopRecording==='function') stopRecording()}
+const shapes=[
+'M9 18h6M10 22h4M8 15C2 9 6 2 12 2S22 9 16 15Z M12 6v4m0 2v.1',
+'M12 3 2 21h20Z M12 9v5m0 3v.1',
+'M2 10v4M6 6v12M10 3v18M14 7v10M18 5v14M22 10v4',
+'M14 6a5 5 0 0 0-6 6L2 18l4 4 6-6a5 5 0 0 0 6-6l-3 3-4-4Z',
+'M3 7h5l2-3h4l2 3h5v13H3Z M12 10a3.5 3.5 0 1 0 .1 0',
+'M4 3h16v18H4Z M8 8h8M8 12h8M8 16h4',
+'M6 7l-5 5 5 5M18 7l5 5-5 5M14 4l-4 16'];
+function renderHome(){
+ currentPage='';cancelAudio();
+ const cards=[
+ ['Something feels wrong','Algo no va bien','Answer a few simple questions','Responde preguntas sencillas',"switchTab('symptom')"],
+ ['A light came on','Se encendió una luz','Match a symbol','Identifica el símbolo',"switchTab('lights')"],
+ ['I hear a noise','Oigo un ruido','Listen or record','Escucha o graba','openMedia(5)'],
+ ['Can I fix it?','¿Puedo hacerlo?','Tools & guided steps','Herramientas y pasos',"go('guide')"],
+ ['What is this?','¿Qué es esto?','Use a photo','Usa una foto','openMedia(0)'],
+ ['Maintenance','Mantenimiento','Logs & reminders','Historial y avisos',"switchTab('service')"],
+ ['I have a code','Tengo un código','Type or scan it','Escribe o escanea',"switchTab('code')"]];
+ const todo=records().reminders.filter(r=>r.date<=today()||r.miles&&Number(state.vehicle?.mileage)>=r.miles);
+ mount(`<div class="row between">${btn(T('I’m stranded','Necesito auxilio'),"go('help')","red")}<div class="row">${btn(es()?'English':'Español','toggleLanguage()')}${btn(prefs.dark?'☀':'☾',"setNight()", "theme")}</div></div>
+ <h2 style="margin-top:12px">${T('What’s going on?','¿Qué sucede?')}</h2>${caution()}
+ ${todo.length?btn(esc(todo[0].name)+' · '+T('Due now','Pendiente'),"go('garage')",'wide red'):''}
+ <div class="tiles">${cards.map(([en,sp,a,b,action],i)=>`<button class="tile" onclick="${action}"><i>${symbol(shapes[i],i?20:26)}</i><span>${T(en,sp)}</span><small>${T(a,b)}</small></button>`).join('')}</div>
+ <div class="tag">${T('Your car care','Para tu vehículo')}</div>
+ ${btn(T('My garage · Costs, photos & warranty','Mi garaje · Gastos, fotos y garantía')+' →',"go('garage')","wide")}
+ ${btn(T('Experience, tools & parts list','Experiencia, herramientas y piezas')+' →',"go('kit')","wide")}
+ ${btn(T('Car words explained','Diccionario del auto')+' →',"go('terms')","wide")}
+ ${btn(T('Account, backup & family sharing','Cuenta, copias y familia')+' →',"go('backup')","wide")}<small id="offline-state"></small>`);
+ el('tab-home').querySelector('.theme').ariaLabel=T('Toggle dark mode','Cambiar modo oscuro');
+ navigator.serviceWorker?.getRegistration().then(r=>{if(el('offline-state')&&r?.active)el('offline-state').textContent=T('Saved guides work offline. AI and searches need internet.','Guías disponibles sin conexión. IA y búsquedas requieren internet.')}).catch(()=>{});
+}
+function setNight(){prefs.dark=!prefs.dark;document.documentElement.classList.toggle('night',prefs.dark);persist();renderHome()}
+function refreshExtras(){
+ if(state.activeTab==="home"){if(currentPage==='guide')renderDIY();else if(currentPage==='garage')garagePage();else renderHome()}
+ renderDue();
+}
+function resetCase(){
+ interview=[]; el("symptom-notes").value="";state.selectedTimings.clear();state.selectedCategory=state.selectedFluidColor=null;
+ state.pendingCodes=[];el("obd-input").value="";renderQueuedCodes();renderSymptomControls();
+ for(const key of ['code','symptom']){el(key+'-error').classList.add('hidden');el(key+'-result').classList.add('hidden')}
+}
+function beginExtras(){
+ document.documentElement.classList.toggle('night',!!prefs.dark);
+ el('code-tools').innerHTML=btn(T("Scan a code photo","Escanear código"),"openMedia(2)")+' '+btn(T("No scanner?","¿Sin escáner?"),"switchTab('symptom')");
+ el('sym-tools').innerHTML='<div class="row">'+btn(T('Speak','Dictar'),"dictate('symptom-notes')")+btn(T('Noise library','Ruidos'),"openMedia(5)")+btn(T("Glossary","Glosario"),"go('terms')")+'</div>';
+ el('category-grid').insertAdjacentHTML('afterend','<div class="cs" id="interview"></div>');
+ el('light-tools').innerHTML=btn(T('Use a dashboard photo','Foto del tablero'),"openMedia(1)")+' '+btn(T('Roadside help','Auxilio'),"go('help')");
+ el('saved-tools').innerHTML=btn(T('Backups & family','Copias y familia'),"go('backup')")+' '+btn(T('Expenses & photos','Gastos y fotos'),"go('garage')")+note(T('Shop sheets only use reports for the active vehicle. Clear the selection to find older unassigned reports.','La hoja incluye solo el vehículo activo. Quita la selección para ver informes sin asignar.'));
+ renderDue();localize();
+ if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+function renderDue(){
+ const box=el('service-tools');if(!box)return;
+ box.innerHTML=btn(T('Reminders & warranty','Avisos y garantía'),"go('garage')")+' '+btn(T('DIY guides','Guías'),"go('guide')")+' '+btn(T('Glossary','Glosario'),"go('terms')");
+}
+const survey={
+ 'No Start':['When you tried to start, what did you hear?','¿Qué escuchaste al intentar arrancar?','Nothing|One click|Rapid clicks|Engine spins but won’t start|Starts then stops','Nada|Un clic|Varios clics|Gira sin arrancar|Arranca y se apaga'],
+ 'Strange Noise':['What does it sound like?','¿Cómo suena?','Squeal|Click|Grind|Knock|Hum|Rattle|Hiss|Clunk','Chillido|Clic|Roce|Golpeteo|Zumbido|Traqueteo|Siseo|Golpe'],
+ 'Warning Light':['What did the light do?','¿Qué hizo la luz?','Stayed on|Flashed|Came and went','Quedó encendida|Parpadeó|Se apagó'],
+ 'Fluid Leak':['Where did you see the spot?','¿Dónde viste la mancha?','Front|Near a wheel|Middle|Rear','Adelante|Junto a una rueda|Centro|Atrás'],
+ 'Vibration':['Where do you feel it?','¿Dónde vibra?','Wheel|Seat|Pedal|Whole car','Volante|Asiento|Pedal|Todo el auto'],
+ 'Smoke or Smell':['What did you notice?','¿Qué notaste?','Smoke|Fuel smell|Burning|Sweet smell','Humo|Combustible|Quemado|Olor dulce'],
+ 'Brakes':['What changed?','¿Qué cambió?','Pedal feel|Noise|Stopping distance|Brake light','Pedal|Ruido|Distancia al frenar|Luz'],
+ 'Steering':['How did the wheel feel?','¿Cómo se sentía el volante?','Heavy|Loose|Pulling|Shaking','Pesado|Flojo|Se desvía|Tiembla'],
+ 'Electrical':['What stopped working?','¿Qué dejó de funcionar?','Lights|Screen|Windows|Multiple things','Luces|Pantalla|Ventanas|Varias cosas'],
+ 'Overheating':['What alerted you?','¿Qué observaste?','Hot gauge|Steam|Warning message','Temperatura alta|Vapor|Aviso'],
+ 'Power Loss':['What changed?','¿Qué cambió?','Slow acceleration|Stalling|Limited speed','Acelera lento|Se apaga|Velocidad limitada'],
+ 'Shifting':['What did you notice?','¿Qué notaste?','Delay|Hard shift|Slipping|No movement','Demora|Golpe|Patina|No avanza']
+};
+function nextQuestion(){
+ if(!interview.length)return survey[state.selectedCategory];
+ if(interview.length===1){
+ if(state.selectedCategory==='No Start'&&interview[0].i<=2)return ['What did the dash lights do?','¿Qué hicieron las luces?','Dimmed|Stayed bright|Nothing lit up','Bajaron|Siguieron brillantes|No encendieron'];
+ if(state.selectedCategory==='No Start')return ['Did you see a key symbol?','¿Viste el símbolo de una llave?','Yes|No','Sí|No'];
+ if(state.selectedCategory==='Strange Noise')return ['Where was it loudest?','¿Dónde era más fuerte?','Front|Rear|Inside|Near a wheel','Adelante|Atrás|Dentro|En una rueda'];
+ return ['When did it first appear?','¿Cuándo comenzó?','Today|Days ago|After service|After a bump','Hoy|Hace días|Tras un servicio|Tras un golpe'];
+ }
+ if(interview.length===2)return ['Has it happened more than once?','¿Ha pasado varias veces?','Once|Sometimes|Every time','Una vez|A veces|Siempre'];
+}
+function answersText(){return interview.map(x=>x.q+' '+x.a).join(' · ')}
+function answer(i){const q=nextQuestion();interview.push({i,q:es()?q[1]:q[0],a:i<0?T('Unsure','No sé'):q[es()?3:2].split('|')[i]});renderInterview()}
+function renderInterview(){
+ const box=el('interview');if(!box)return;
+ const q=nextQuestion(),cat=state.selectedCategory;
+ if(!cat){box.innerHTML='';return}
+ box.innerHTML=panel(`<div class="tag">${T('A few clues','Algunas pistas')} · ${Math.min(interview.length+1,3)}/3</div>
+ ${(['Smoke or Smell','Brakes','Steering','Overheating'].includes(cat)||cat==='Warning Light'&&interview[0]?.i===1)?note(T('Stop safely and get professional help. For fire or immediate danger, call emergency services. Do not try to reproduce the issue.','Detente en un lugar seguro y pide ayuda profesional. Si hay fuego o peligro llama a emergencias. No repitas la falla.'),true):''}
+ ${interview.map(a=>`<small>${esc(a.q)} <b>${esc(a.a)}</b></small>`).join('')}
+ ${q?`<h3>${q[es()?1:0]}</h3><div class="row">${q[es()?3:2].split('|').map((x,i)=>btn(x,'answer('+i+')')).join('')}${btn(T('Not sure','No sé'),'answer(-1)')}</div>`:note(T('Add any details below, then check your symptom.','Agrega los detalles y revisa el síntoma.'))}
+ ${interview.length?btn(T('Back one answer','Volver'),'interview.pop();renderInterview()'):''}`)
+}
+function adviceBox(d,saved){
+ let high=d.urgency==='stop';
+ const causes=d.commonCauses||d.likelyCauses?.map(x=>x.cause)||[];
+ const key=encodeURIComponent(JSON.stringify([d.codes,d.title,d.summaryTitle,d.context,causes])).slice(0,900);
+ const checklist=causes.map((c,i)=>{let k=key+i;return `<label>${esc(c)}<select data-check="${esc(k)}" onchange="saveCheck(this)">${[T('Possible','Posible'),T('Needs testing','Requiere prueba'),T('Confirmed by technician','Confirmado por técnico'),T('Ruled out by technician','Descartado por técnico')].map((v,j)=>`<option value="${j}" ${Number(records().checks[k]||0)===j?'selected':''}>${v}</option>`).join('')}</select></label>`}).join('');
+ return `<section class="cs">${note(T('<b>Before you buy parts</b>This is a starting point, not a diagnosis. A clue can have several causes. Ask what test would confirm the fault before buying a part.','<b>Antes de comprar piezas</b>Esto orienta, no diagnostica. Una pista puede tener varias causas. Pregunta qué prueba confirmaría la falla.'))}
+ ${d.context?`<small>${esc(d.context)}</small>`:''}
+ ${checklist?`<details><summary>${T('Track what’s been checked','Registrar pruebas')}</summary><small>${T('Your notes only. Mark outcomes only after professional testing.','Tus notas. Marca resultados solo después de una prueba profesional.')}</small>${checklist}</details>`:''}
+ ${high?note(T('Skip DIY. Ask for professional help.','Evita repararlo. Pide ayuda profesional.'),true):''}
+ ${!saved?btn(T('Can I fix this myself?','¿Puedo hacerlo?'),high?"go('help')":"go('guide')","wide primary"):''}
+ ${btn(T('Read aloud','Leer en voz alta'),"say(this.closest('section').parentElement.innerText)")} ${btn(T('Stop audio','Silencio'),"cancelAudio()")}</section>`;
+}
+function saveCheck(s){records().checks[s.dataset.check]=Number(s.value);persist()}
+function referenceHTML(data){
+ return note(T("Verify every detail with the manual for your exact vehicle. AI cannot confirm coverage or specifications.","Verifica todo en el manual exacto. La IA no confirma cobertura ni especificaciones."))+`<p style="white-space:pre-line">${esc(data.text)}</p>`+(data.sources||[]).filter(x=>/^https:\/\//i.test(x.uri)).slice(0,6).map(x=>link(x.title,x.uri)).join('')+manualLink()
+}
+function queryUrl(q){return 'https://www.google.com/search?q='+encodeURIComponent([state.vehicle?.year,state.vehicle?.make,state.vehicle?.model,q].filter(Boolean).join(' '))}
+function manualLink(){return link(T("Find owner’s manual","Buscar manual"),queryUrl('official manufacturer owners manual PDF'))}
+function roadside(){mount(pageTitle(T('Roadside help','Ayuda en carretera'))+note(T('Immediate danger or fire? Call local emergency services. For fire, get everyone at least 100 feet away from the vehicle and traffic. Do not open the hood.','¿Hay peligro o fuego? Llama a emergencias. Si hay fuego, aléjense al menos 30 metros del auto y del tráfico. No abras el capó.'),true)+panel(T('If you can, move out of traffic, turn on hazards and call roadside assistance. Avoid repairs beside traffic. Tell the dispatcher your road, direction, nearest exit and vehicle.','Si puedes, sal del tráfico, enciende las intermitentes y pide asistencia. No repares junto al tráfico. Indica vía, sentido, salida y vehículo.'))+`<div class="row"><a class="btn red" href="tel:911">911 · US</a>${btn(T('Show my coordinates','Ver coordenadas'),'coords()')}${link(T('Find towing','Buscar grúa'),'https://www.google.com/maps/search/towing+near+me')}</div><p id="coords"></p>`+link('USFA','https://www.usfa.fema.gov/prevention/vehicle-fires/')+link('AAA','https://mwg.aaa.com/automotive/roadside/articles/what-do-if-your-car-breaks-down'))}
+function coords(){const target=el("coords");if(!navigator.geolocation){target.textContent=T("Location unavailable","Ubicación no disponible");return}navigator.geolocation.getCurrentPosition(p=>target.textContent=[p.coords.latitude,p.coords.longitude].map(x=>x.toFixed(5)).join(', '),()=>target.textContent=T('Location unavailable. Use a mile marker.','Usa una referencia en carretera.'))}
+
+
+const toolsEN=['Tire pressure gauge','Flashlight','Clean cloth','Socket set','Screwdrivers','Wrenches','Torque wrench','Multimeter','Scan tool','Floor jack','Jack stands','Pliers','Gloves','Other specialty tools'];
+const toolsES=['Medidor de presión','Linterna','Paño limpio','Dados','Destornilladores','Llaves','Torquímetro','Multímetro','Escáner','Gato','Soportes','Alicates','Guantes','Otras herramientas'];
+const toolName=i=>(es()?toolsES:toolsEN)[i];
+const levels=()=>T(['Beginner','Some practice','Intermediate','Advanced'],['Principiante','Algo de práctica','Intermedio','Avanzado']);
+const fordManual='https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2023_Ford_F-150_Owners_Manual_version_1_om_EN-US.pdf';
+const tireSource='https://www.nhtsa.gov/vehicle-safety/tires';
+function jobs(){
+ return [
+ {name:T('Check tire pressure','Revisar presión de llantas'),tools:[0],time:'10–15 min',link:tireSource,steps:T([
+ 'Park away from traffic. Start with cold tires, after at least three hours parked. Stop if you see a flat, bulge or damaged tire.',
+ 'Find the recommended cold pressure on the driver’s door label or in the manual. Front and rear values can differ. Do not use the maximum on the tire.',
+ 'Unscrew the valve cap. Press the gauge straight onto the valve and read it. Record the value and refit the cap. Repeat on each tire.',
+ 'Compare each reading with its label value. For a mismatch, arrange correction and recheck. If a tire keeps losing air, get professional help.'
+ ],['Estaciona lejos del tráfico. Espera al menos tres horas para medir en frío. Detente si hay daños, bultos o una llanta plana.','Busca la presión en la puerta del conductor o el manual. Puede variar por eje. No uses la máxima de la llanta.','Quita el tapón y apoya el medidor recto en la válvula. Anota el valor y repón el tapón. Repite en cada rueda.','Compara las lecturas con la etiqueta. Corrige las diferencias con ayuda y vuelve a medir. Una pérdida repetida requiere revisión.'])},
+ {name:T('Inspect tire tread','Revisar desgaste'),tools:[1],time:'5–10 min',link:tireSource,steps:T(['Park on level ground away from traffic. Switch off and apply the parking brake. Stay outside the vehicle. Do not reach underneath.','Use a light to check visible tread grooves and wear bars. Look for uneven patches or exposed cords. Never run a hand along a damaged tire.','If tread is level with the wear bars, or you see damage, stop and arrange professional tire service. A visual check cannot confirm roadworthiness.'],['Estaciona en plano lejos del tráfico, apaga y pon el freno de estacionamiento. No te metas debajo.','Ilumina los canales visibles y testigos de desgaste. Busca zonas irregulares o cables expuestos. No pases la mano por una llanta dañada.','Si la banda está al nivel de los testigos o hay daños, pide ayuda profesional. Una revisión visual no garantiza seguridad.'])},
+ {name:T('Clean wiper blades','Limpiar escobillas'),tools:[2],time:'5–10 min',link:fordManual+'#page=150',steps:T(['Park, switch the wipers and vehicle off. Check the manual for a service position. Stop if the blades are hidden under the hood or difficult to reach.','Dampen a soft cloth with water. Gently clean the accessible rubber edges without forcing the arms or pulling the rubber.','Remove the cloth. With hands clear, test on wet glass from inside while parked. If visibility remains poor, seek service before driving.'],['Estaciona y apaga el auto y los limpiaparabrisas. Consulta la posición de servicio. Si no se alcanzan fácilmente, detente.','Usa un paño suave con agua para limpiar la goma accesible. No fuerces el brazo ni tires de la goma.','Retira el paño. Desde dentro y estacionado prueba en vidrio mojado. Si no ves bien, pide servicio antes de conducir.'])},
+ {name:T('Cabin air filter','Filtro de cabina'),ford:true,part:'cabin air filter',tools:[1],time:'15–30 min',link:fordManual+'#page=196',steps:T(['Park, set the brake and switch off. Confirm the replacement fits and compare the lower glove box with page 192. Stop if the layout differs.','Empty and open the lower glove box. Support it and press the tabs at both sides. Lower it fully. Do not force the hinges.','Draw the compartment toward you. Unclip both sides of the filter cover and swing it down. Stop if you see wiring obstructing access.','Photograph orientation before removal. Replace the filter following the air direction markings and matching manufacturer instructions. Do not force it.','Refit the cover and glove box securely. Verify the box latches and the fan runs normally from inside while parked. Stop if parts remain loose.'],['Estaciona, pon el freno y apaga. Confirma la pieza y compara la guantera con la página 192. Si difiere, detente.','Vacía y abre la guantera inferior. Sosténla y presiona ambas pestañas. Bájala sin forzar.','Tira de la guantera hacia ti. Suelta ambos clips y baja la tapa. Detente si hay cables en medio.','Fotografía la orientación. Cambia el filtro según las marcas de flujo y el manual. No fuerces nada.','Fija tapa y guantera. Estacionado, verifica el cierre y el ventilador desde dentro. Detente si algo está suelto.'])},
+ {name:T('Front wiper replacement','Cambiar escobillas delanteras'),ford:true,part:'front wiper blades',tools:[2],time:'10–20 min',link:fordManual+'#page=148',steps:T(['Park, switch off the vehicle and wipers. Confirm fit and compare both locking clips with page 144 before starting.','Support the arm itself while lifting it clear of the glass. Guard the glass with a folded towel. Never allow the bare arm to snap down.','Lift the primary locking clip. Press the secondary clip and remove the blade while holding the arm. Stop if the clips differ.','Fit the matching blade in reverse order. Confirm it locks, then gently lower the arm and remove the towel.','With hands clear, check on wet glass while parked. Do not drive with an insecure blade or impaired visibility.'],['Estaciona y apaga el vehículo y las escobillas. Confirma los dos seguros según la página 144.','Sostén el brazo al levantarlo. Protege el vidrio con una toalla doblada. Nunca sueltes el brazo sin escobilla.','Levanta el primer seguro y presiona el segundo. Retira la escobilla sujetando el brazo. Si difiere, detente.','Instala en orden inverso. Confirma el bloqueo y baja el brazo con cuidado. Retira la toalla.','Desde dentro, prueba en vidrio mojado con el auto estacionado. No conduzcas con la escobilla suelta o poca visibilidad.'])}
+ ]}
+function fordFit(){const v=state.vehicle;return v&&String(v.year)==='2023'&&/^ford$/i.test(v.make)&&/^f[ -]?150$/i.test(v.model)&&getVehiclePowertrainType()==='gas'}
+function renderDIY(){
+ const list=jobs().map((j,i)=>btn(j.name+' · '+(j.ford&&!fordFit()?T('Check fit','Verificar'):records().jobs[i]?.step!=null?T('Resume','Continuar'):j.time),'job('+i+')','wide')).join('');
+ mount(pageTitle(T('Can I fix it myself?','¿Puedo hacerlo yo?'))+note(T('Start with a simple check. Leave brakes, steering, lifting, fuel, airbags and high voltage to a qualified shop. Never work beside traffic.','Empieza con algo sencillo. Deja frenos, dirección, elevación, combustible, bolsas de aire y alta tensión al taller. No trabajes junto al tráfico.'),true)+
+ panel(`<h3>${T('What are you considering?','¿Qué quieres hacer?')}</h3><input id="plan-name" maxlength="160" placeholder="${T('e.g. replace a headlight','Ej. cambiar un faro')}">${btn(T('Check difficulty & tools','Ver dificultad y herramientas'),'planJob()','primary')}<div id="plan-answer"></div>`)+
+ `<div class="tag">${T('Step-by-step guides','Guías paso a paso')}</div>${list} <small>${T('Times are rough planning ranges. Replacement steps require a matching vehicle and manual.','Tiempos aproximados. Los cambios requieren un manual y auto compatibles.')}</small>`+btn(T('My toolbox & parts','Mis herramientas y piezas'),"go('kit')",'wide')+btn(T('I finished a repair','Terminé una reparación'),'verifyJob(-1)','wide'));
+}
+async function planJob(){
+ const name=el('plan-name').value.trim(),dest=el('plan-answer');if(!name)return;
+ if(/brak|fren|fuel|combust|steer|direcci|airbag|suspens|lift|jack|elev|battery|bater|volt|coolant|refriger|smoke|fire|humo|fuego|hybrid|híbrido/i.test(name)){
+ dest.innerHTML=note(T('This needs professional assessment. Do not start disassembly.','Pide una evaluación profesional. No desmontes nada.'),true)+btn(T('Find a shop','Buscar taller'),'openShopFinderModal()');return}
+ dest.textContent=T('Finding references…','Buscando referencias…');
+ try{const data=await requestCarSense('plan',getVehiclePromptContext()+' | '+name+' | Experience '+levels()[prefs.level]+' | Tools '+prefs.tools.map(toolName).join(', '));dest.innerHTML=referenceHTML(data)+videoLink(name)}
+ catch(e){dest.textContent=e.message}
+}
+function videoLink(name){return link(T('Look for a matching video','Buscar video'),"https://www.youtube.com/results?search_query="+encodeURIComponent([state.vehicle?.year,state.vehicle?.make,state.vehicle?.model,name,'manufacturer'].join(' ')))}
+function job(i){
+ const j=jobs()[i],missing=j.tools.filter(k=>!prefs.tools.includes(k)),match=!j.ford||fordFit();
+ mount(pageTitle(j.name)+btn(T('‹ Guides','‹ Guías'),"go('guide')")+panel(`<div class="tag">${j.ford?T('2023 Ford F-150 only · non-electric','Solo Ford F-150 2023 no eléctrico'):T('General care','Cuidado general')}</div>
+ <h3>${levels()[j.ford?1:0]} · ${j.time}</h3><p>${j.tools.map(toolName).join(', ')}</p>${missing.length?note(T('Borrow or add to your kit first — ','Consigue primero — ')+missing.map(toolName).join(', ')):T('Your checklist includes these tools.','Ya tienes estas herramientas.')}
+ ${j.ford&&prefs.level===0?note(T('Ask an experienced helper to join you for your first replacement.','Busca ayuda con experiencia para tu primer cambio.')):''}
+ ${j.part?btn(T('Add part to list','Agregar pieza'),'addPart('+i+')')+link(T('Find matching part','Buscar pieza'),queryUrl(j.part+' OEM fitment')):''}
+ ${link(j.link===tireSource?'NHTSA TireWise':'Ford • Owner’s manual',j.link)} ${videoLink(j.name)}
+ ${match?btn(records().jobs[i]?.step!=null?T('Resume steps','Continuar'):T('Start steps','Empezar'),'step('+i+','+(records().jobs[i]?.step||0)+')','primary wide'):note(T('No verified replacement guide for your selection. Check your own manual before starting.','No hay guía verificada para tu selección. Consulta el manual antes de empezar.'))+manualLink()+btn(T('Set vehicle','Elegir auto'),'openVehicleModal()')}`)+btn(T('Find a shop','Buscar taller'),'openShopFinderModal()','wide'))
+}
+function sketch(i,n){
+ const paths=['M45 49h69v42H45z M54 60h51M54 69h32M54 78h26 M192 40a28 28 0 1 0 .1 0M192 68l14-13m-14 41v16h25','M100 15h80q15 0 15 15v74q0 14-15 14h-80q-15 0-15-14V30q0-15 15-15 M110 16v100M170 16v100M125 18l25 20-25 20 25 20-25 20 25 18M55 57h24l-8-8m8 8-8 8','M29 99l15-73h187l18 73Z M60 94l75-40M98 70l73-38M160 94l45-24M185 79l33-18','M57 25h164l-12 84H69Z M69 36h140l-6 49H75Z M117 45h43M31 63h35l-9-9m9 9-9 9M244 63h-33l9-9m-9 9 9 9','M34 64h210v13H34z M108 64V46h64v18M120 47V30h40v17M140 12v16l-6-6m6 6 6-6M140 77l-54 38'];
+ const path=i===3&&n>=2&&n<4?'M55 38h170v60H55Z M64 46h152v44H64Z '+Array.from({length:13},(_,k)=>'M'+(70+k*11)+' 47v42').join(' '):paths[i];
+ return `<svg class="sketch" viewBox="0 0 280 134" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+}
+function step(i,n){
+ cancelAudio();const j=jobs()[i];if(j.ford&&!fordFit())return job(i);
+ records().jobs[i]={step:n};persist();
+ mount(pageTitle(j.name)+`<progress max="${j.steps.length}" value="${n+1}"></progress>`+panel(`<div class="tag">${T('Step','Paso')} ${n+1} / ${j.steps.length}</div>${sketch(i,n)}<h3 id="step-text">${j.steps[n]}</h3><p>${T('Illustration only. Stop if your layout differs.','Ilustración orientativa. Detente si difiere.')}</p><div class="row">${btn(T('Read aloud','Escuchar'),"say(el('step-text').textContent)")}{STOP}</div>
+ <div class="row">${btn(T('Back','Atrás'),n?'step('+i+','+(n-1)+')':'job('+i+')')}${btn(n+1===j.steps.length?T('Check my work','Verificar'):T('Next step','Siguiente'),n+1===j.steps.length?'verifyJob('+i+')':'step('+i+','+(n+1)+')','primary')}${btn(T('Pause','Pausar'),"go('guide')")}</div>`.replace('{STOP}',btn(T('Stop audio','Silencio'),'cancelAudio()')))+
+ btn(T('I’m stuck','Necesito ayuda'),'stuck('+i+',false)','wide')+btn(T('This looks different','Mi auto es diferente'),'stuck('+i+',true)','wide')+'<div id="help-step"></div>'+link(T('View source','Fuente'),j.link)+btn(T('Before & after photos','Fotos antes y después'),"go('garage')"))
+}
+function stuck(i,mismatch){cancelAudio();el('help-step').innerHTML=note(mismatch?T('Stop. Confirm model, trim and connector with the manual. Do not force parts.','Detente. Confirma modelo, versión y conector con el manual. No fuerces nada.'):T('Pause here. Compare with the source illustration. If anything is loose, do not drive.','Pausa. Compara la ilustración del manual. Si algo está suelto, no conduzcas.'),true)+manualLink()+btn(T('Ask a shop','Consultar taller'),'openShopFinderModal()')+btn(T('Identify a part','Identificar pieza'),'openMedia(0)')}
+function verifyJob(i){if(!state.vehicle){showToast(T('Add a vehicle to save the repair','Agrega tu vehículo para registrar'));openVehicleModal();return}
+ cancelAudio();
+ mount(pageTitle(T('Check your work','Revisa tu trabajo'))+panel(`<label>${T('What did you do?','¿Qué hiciste?')}<input id="done-name" maxlength="140" value="${i<0?'':jobs()[i].name}"></label>
+ ${note(T('Check the manual for final inspections, calibration or resets. Never clear a warning just to hide it. A parked check cannot prove driving safety.','Consulta el manual sobre inspecciones y calibraciones. No borres avisos para ocultarlos. Una revisión en reposo no garantiza seguridad.'))}
+ <label><input type="checkbox" id="done-safe">${T('I checked for loose parts, tools left behind, leaks and warnings.','Revisé piezas sueltas, herramientas olvidadas, fugas y avisos.')}</label>
+ <label>${T('Original concern','Problema inicial')}<select id="done-outcome">${T(['Unsure','No longer noticed','Still present','Warning or code returned'],['No sé','Ya no se nota','Sigue igual','Volvió el aviso']).map(a=>'<option>'+a+'</option>').join('')}</select></label>
+ <textarea id="done-notes" placeholder="${T('What changed? Record anything you tried.','¿Qué cambió? Anota lo que intentaste.')}"></textarea>
+ ${btn(T('Save to history','Guardar historial'),'completeJob('+i+')','wide primary')}<div id="done-msg"></div>`))
+}
+function completeJob(i){
+ const key=getVehicleMaintKey(),name=el('done-name').value.trim(),out=el('done-outcome'),notes=out.value+' · '+el('done-notes').value.trim();
+ if(!key)return openVehicleModal();
+ if(!name||!el('done-safe').checked)return showToast(T('Add a task and finish the checklist.','Completa la lista y escribe la tarea.'));
+ const v=state.vehicle;const entry={id:'mlog_'+Date.now(),service:name,mileage:Number(v.mileage)||0,date:today(),notes,intervalMiles:0,intervalMonths:0,asNeededNote:T('See vehicle manual','Consulta el manual')};
+ if(!v.mileage){let miles=prompt(T('Current odometer in miles','Millas actuales'));if(!miles?.trim()||!/^\d{1,7}$/.test(miles.trim()))return;entry.mileage=Number(miles)}
+ (state.maintLogs[key]??=[]).unshift(entry);saveMaintenanceData();if(i>=0)delete records().jobs[i];persist();
+ const follow=out.selectedIndex!==1;el('symptom-notes').value+='\n'+name+' · '+notes;
+ mount(pageTitle(T('Added to the log','Guardado'))+note(follow?T('Get a professional inspection. Your attempt is in the symptom notes.','Pide una inspección. Agregamos tus intentos a las notas.'):T('Watch for recurring symptoms or warning lights. Save the receipt and set a follow-up.','Vigila nuevos síntomas o avisos. Guarda el recibo y programa un seguimiento.'))+btn(T('Continue with symptoms','Revisar síntomas'),"switchTab('symptom')")+btn(T('Set reminder','Programar aviso'),"go('garage')")+btn(T('Shop help','Buscar taller'),'openShopFinderModal()'))
+}
+function toolbox(){
+ mount(pageTitle(T('My toolbox','Herramientas'))+panel(`<label>${T('Experience','Experiencia')}<select onchange="prefs.level=Number(this.value);persist()">${levels().map((l,i)=>`<option value="${i}" ${i===prefs.level?'selected':''}>${l}</option>`).join('')}</select></label>
+ <h3>${T('Tools I own','Tengo estas herramientas')}</h3>${toolsEN.map((t,i)=>`<label><input type="checkbox" ${prefs.tools.includes(i)?'checked':''} onchange="prefs.tools=this.checked?[...prefs.tools,${i}]:prefs.tools.filter(x=>x!==${i});persist()">${toolName(i)}</label>`).join('')}`)+panel(`<h3>${T('Parts & supplies','Piezas y materiales')}</h3><small>${T('Verify fit before buying. Compare part prices you enter, excluding labor.','Verifica compatibilidad. Compara tus precios de piezas sin mano de obra.')}</small><input id="part-name" placeholder="${T('Item or part number','Pieza o número')}">${btn(T('Add item','Agregar'),'addPart(-1)')}${records().items.map((a,i)=>`<hr><label><input type="checkbox" ${a.have?'checked':''} onchange="records().items[${i}].have=this.checked;persist()">${esc(a.name)}</label>${link(T('Check fit','Compatibilidad'),queryUrl(a.name+' fitment OEM'))}${btn('×','records().items.splice('+i+',1);persist();toolbox()')}<div class="row">${['A','B'].map((k,n)=>`<label style="width:46%">${T('Price','Precio')} ${k} ($)<input type="number" min="0" step=".01" value="${Number(a[k])||''}" onchange="records().items[${i}].${k}=Number(this.value);persist();toolbox()"></label>`).join('')}</div>${a.A&&a.B?T('Difference','Diferencia')+' $'+Math.abs(a.A-a.B).toFixed(2):''}`).join('')}`))
+}
+function addPart(i){const name=i<0?el('part-name').value.trim():jobs()[i].name;if(name){records().items.push({name});persist();go('kit')}}
+
+
+let recorder,stopTimer,mediaPayload,previewURL,latestClue,voice;
+function say(text){
+ if(!window.speechSynthesis)return showToast(T('Speech unavailable','Voz no disponible'));
+ cancelAudio();const msg=new SpeechSynthesisUtterance(text.slice(0,1800));msg.lang=es()?'es-US':'en-US';msg.rate=.94;window.speechSynthesis.speak(msg)
+}
+function dictate(id){
+ const API=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!API)return showToast(T('Use the microphone on your keyboard.','Usa el micrófono del teclado.'));
+ if(!confirm(T('Your browser may send speech to its voice service. Start dictation?','El navegador puede enviar audio al servicio de voz. ¿Dictar?')))return;
+ voice=new API();voice.lang=es()?'es-US':'en-US';const target=el(id);
+ voice.onresult=e=>{if(target?.isConnected)target.value=(target.value+' '+e.results[0][0].transcript).trim()};
+ voice.onerror=()=>showToast(T('Try the keyboard microphone.','Usa el micrófono del teclado.'));
+ voice.start()
+}
+const soundNames=()=>T(['Squeal','Click','Grind','Knock','Hum','Rattle','Hiss','Clunk'],['Chillido','Clic','Roce','Golpeteo','Zumbido','Traqueteo','Siseo','Golpe']);
+function playExample(i){
+ cancelAudio();const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ const ctx=new C(),b=ctx.createBuffer(1,ctx.sampleRate*1.8,ctx.sampleRate),a=b.getChannelData(0);
+ let low=0;
+ for(let k=0;k<a.length;k++){
+   const t=k/ctx.sampleRate,z=Math.random()*2-1,w=f=>Math.sin(2*Math.PI*t*f);
+   low+=.09*(z-low);
+   const vals=[w(1540+10*w(2))*.38,z*Math.exp(-120*(t%.24)),(low*3+.3*z)*(.7+.25*w(22)),(w(112)+low)*Math.exp(-20*(t%.32)),w(85)*.6+w(170)*.15,(z*.55+w(540)*.35)*Math.exp(-41*(t%.081)),(z-low)*.44,(w(62)+low*2)*Math.exp(-13*(t%.94))];
+   a[k]=vals[i]*.17*Math.min(1,t*35,(1.8-t)*35)
+ }
+ const src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.onended=()=>ctx.close();src.start();soundStop=()=>{if(ctx.state!=='closed')src.stop()};
+}
+function describeNoise(i){switchTab('symptom');state.selectedCategory='Strange Noise';interview=[];renderSymptomControls();answer(i);el('symptom-notes').value+=' '+soundNames()[i]}
+const modes=()=>T(['Identify a component','Dashboard light','Scan trouble codes','Read VIN','Part number','Identify a sound'],['Identificar componente','Luz del tablero','Leer códigos','Leer VIN','Número de pieza','Identificar sonido']);
+function mediaPage(){
+ if(previewURL)URL.revokeObjectURL(previewURL);mediaPayload=latestClue=null;
+ const audio=mediaMode===5;
+ mount(pageTitle(audio?T('Describe the noise','Describe el ruido'):T('What am I looking at?','¿Qué estoy viendo?'))+
+ note(T('Only capture from a safe spot while parked. Never recreate a dangerous symptom.','Graba solo desde un lugar seguro y estacionado. No reproduzcas una situación peligrosa.'),true)+
+ panel(`<select aria-label="Mode" onchange="openMedia(+this.value)">${modes().map((m,i)=>`<option value="${i}" ${mediaMode===i?'selected':''}>${m}</option>`).join('')}</select>
+ <label>${audio?T('Choose audio or a short video','Elige audio o un video breve'):T('Choose a photo or use your camera','Elige una foto o usa la cámara')}<input id="mediaFile" type="file" accept="${audio?'audio/*,video/*':'image/*'}" onchange="previewFile(this.files[0])"></label>
+ ${audio?btn(T('Record 8 seconds','Grabar 8 segundos'),'recordSound()')+' '+btn(T('Stop','Parar'),'stopRecording()')+'<small>MP4 / MOV / WebM · max 2.8 MB</small>':''}
+ <div id="preview"></div><label>${T('What do you notice?','¿Qué notas?')}<input maxlength="300" id="media-context" placeholder="${audio?T('When braking, after parking…','Al frenar, al estacionar…'):T('Which part is this?','¿Qué pieza es?')}"></label>
+ <small>${T('Only Analyze sends this file and notes to Gemini. Crop out faces, paperwork and plates. A VIN photo shares that VIN. Review all readings.','Solo Analizar envía el archivo y notas a Gemini. Recorta caras y placas. Una foto del VIN lo comparte. Verifica los datos.')}</small>
+ <button class="btn primary wide" id="inspect" disabled onclick="analyzeFile()">${T('Analyze','Analizar')}</button>
+ <div id="findings" role="status"></div>`)+
+ (audio?panel(`<h3>${T('Sound library','Biblioteca de sonidos')}</h3><p>${T('Simulated examples to describe a noise, not identify a failed part.','Ejemplos simulados para describir un ruido, no para identificar una falla.')}</p>${soundNames().map((n,i)=>`<div class="row between">${btn('▷ '+n,'playExample('+i+')')}${btn(T('Sounds like this','Suena así'),'describeNoise('+i+')')}</div>`).join('')}`):''))
+}
+async function photoData(file,side=1280,quality=.76){
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{img.src=url;await img.decode();const scale=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,img.width*scale);c.height=Math.max(1,img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',quality)}finally{URL.revokeObjectURL(url)}
+}
+async function asWave(file){
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ try{
+ const b=await ctx.decodeAudioData(await file.arrayBuffer()),rate=22050,len=Math.floor(Math.min(15,b.duration)*rate);
+ const buf=new ArrayBuffer(44+2*len),v=new DataView(buf),s=(p,t)=>[...t].forEach((a,i)=>v.setUint8(p+i,a.charCodeAt(0))),u=(p,n)=>v.setUint32(p,n,true),w=(p,n)=>v.setUint16(p,n,true);
+ s(0,'RIFF');u(4,36+len*2);s(8,'WAVEfmt ');u(16,16);w(20,1);w(22,1);u(24,rate);u(28,2*rate);w(32,2);w(34,16);s(36,'data');u(40,2*len);
+ const a=b.getChannelData(0);for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.min(1,Math.max(-1,a[Math.floor(i*b.sampleRate/rate)]))*32767,true);
+ return new Blob([buf],{type:'audio/wav'})
+ }finally{ctx.close()}
+}
+async function previewFile(file){
+ if(!file)return;
+ const panel=el('preview'),send=el('inspect');panel.textContent='…';send.disabled=true;mediaPayload=null;el('findings').textContent='';
+ try{
+ const type=file.type.split(';')[0];
+ if(file.size>25000000)throw Error(T('Choose a smaller file.','Elige un archivo menor.'));
+ let data;
+ if(type.startsWith('image/')){data=await photoData(file);panel.innerHTML=`<div class="frame"><img alt="Preview" src="${data}"><i id="mark" class="pin" hidden></i></div>`}
+ else{
+ const audio=type.startsWith('audio/');
+ const f=audio?await asWave(file):file;
+ if(f.size>2800000||!['audio/wav','video/mp4','video/quicktime','video/webm'].includes(f.type))throw Error(T('Use a shorter MP4/MOV video or record audio.','Usa un video más corto o graba audio.'));
+ data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+ if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(f);
+ const node=document.createElement(audio?'audio':'video');node.controls=true;node.src=previewURL;panel.replaceChildren(node)
+ }
+ if(!panel.isConnected)return;
+ mediaPayload={mimeType:data.slice(5,data.indexOf(';')),data:data.split(',')[1]};send.disabled=false
+ }catch(e){panel.textContent=e.message||T('Could not read file','Archivo no compatible')}
+}
+function stopRecording(){clearTimeout(stopTimer);if(recorder?.state==='recording')recorder.stop();recorder?.stream?.getTracks().forEach(t=>t.stop());recorder=null}
+async function recordSound(){
+ if(recorder)return;
+ const panel=el('preview');let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!panel.isConnected){stream.getTracks().forEach(t=>t.stop());return}
+ const rec=recorder=new MediaRecorder(stream),chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(panel.isConnected)previewFile(new Blob(chunks,{type:rec.mimeType}))};
+ rec.start();el('inspect').disabled=true;panel.textContent=T('Recording…','Grabando…');stopTimer=setTimeout(stopRecording,8000)
+ }catch{stream?.getTracks().forEach(t=>t.stop());panel.textContent=T('Microphone unavailable. Choose a clip instead.','Micrófono no disponible. Elige un archivo.')}
+}
+async function analyzeFile(){
+ if(!mediaPayload)return;
+ const send=el('inspect'),box=el('findings'),file=mediaPayload;send.disabled=true;box.textContent=T('Reviewing clues…','Revisando pistas…');
+ try{
+ const d=await requestCarSense('inspect',modes()[mediaMode]+' | '+getVehiclePromptContext()+' | '+el('media-context').value,file);if(!box.isConnected||file!==mediaPayload)return;latestClue=d;
+ if(el('mark')&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.y>=0&&d.x<=100&&d.y<=100&&mediaMode===0){const m=el('mark');m.hidden=false;m.style.left=d.x+'%';m.style.top=d.y+'%'}
+ box.innerHTML=note(T('Possible match only. Compare with your manual before acting.','Posible coincidencia. Verifica en tu manual.'))+`<h3>${esc(d.clue)}</h3><p>${esc(d.next)}</p><p>${esc(d.question)}</p>`+
+ ([2,3,4].includes(mediaMode)?`<label>${T('Review and correct','Revisar y corregir')}<input id="reading" maxlength="90" value="${esc(d.reading)}"></label>`:'')+btn(T('Use this clue','Usar esta pista'),'useClue()')
+ }catch(e){box.textContent=e.message}finally{send.disabled=false}
+}
+function useClue(){
+ const raw=el('reading')?.value.trim().toUpperCase();
+ if(mediaMode===3){if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(raw))return showToast(T('Check all 17 characters','Revisa los 17 caracteres'));openVehicleModal();if(state.vehicle&&state.vehicle.vin!==raw)startAddingNewVehicle();el('vin-input').value=raw;handleVinInput(el('vin-input'));return}
+ if(mediaMode===2){if(!parseCodesFromText(raw).length)return showToast(T('Check code','Verifica código'));switchTab('code');el('obd-input').value=raw;addCodeFromInput();return}
+ if(mediaMode===4){if(raw){records().items.push({name:raw});persist();go('kit')}return}
+ el('symptom-notes').value+=' '+latestClue.clue;switchTab('symptom');interview=[];state.selectedCategory=mediaMode===5?'Strange Noise':mediaMode===1?'Warning Light':null;renderSymptomControls()
+}
+
+
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function field(label,id,type="text",def=''){return `<label>${label}<input type="${type}" id="${id}" value="${esc(def)}" maxlength="160" ${type==='number'?'min="0" step="any"':''}></label>`}
+const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});
+function garagePage(){
+ const b=records(),w=b.warranty;
+ const expired=(w.date&&w.date<today())||(w.miles&&Number(state.vehicle?.mileage)>=w.miles);
+ mount(pageTitle(T("My garage","Mi garaje"))+
+ btn(T('Family vehicles','Vehículos familiares'),'openVehicleModal()')+' '+btn(T('Share & back up','Compartir y guardar'),"go('backup')")+
+ (!state.vehicle?note(T('Choose a vehicle first to keep histories separate.','Selecciona un vehículo para separar historiales.')):`
+ ${panel(`<h3>${T('Service reminders','Recordatorios')}</h3>
+ ${b.reminders.map((r,i)=>`<div class="row between"><b>${esc(r.name)}</b>${btn('×','dropRow("reminders",'+i+')')}</div><p>${esc(r.date)} ${r.miles?' / '+Number(r.miles)+' mi':''} ${r.date<=today()||r.miles&&Number(state.vehicle?.mileage)>=r.miles?' • '+T('Due now','Pendiente'):''}</p>${btn(T('Add to calendar','Agregar al calendario'),'calendarItem('+i+')')}<hr>`).join('')}
+ <small>${T('Due items appear on Home. Import the calendar file for a one-day alert on your phone.','Los avisos aparecen en Inicio. Importa el calendario para un aviso un día antes.')}</small>
+ ${field(T('Service','Tarea'),'rem-task')}${field(T('Due date','Fecha'),'rem-date','date')}${field(T('Or sooner at mileage (optional)','O antes en millas (opcional)'),'rem-mile','number') }${btn(T('Add reminder','Agregar aviso'),'addReminder()','primary')}`)}
+ ${panel(`<h3>${T('Expenses','Gastos')} · ${money(b.expenses.reduce((a,e)=>a+Number(e.cost),0))}</h3>${b.expenses.map((e,i)=>`<div class="row between"><div>${esc(e.name)} · ${money(e.cost)}<small>${esc(e.date)}</small></div>${btn('×','dropRow("expenses",'+i+')')}</div>`).join('')}
+ ${field(T('What did you pay for?','¿Qué pagaste?'),'expense') }${field(T('Amount paid (USD)','Importe (USD)'),'cost','number') }${field(T('Paid on','Fecha'),'paid','date',today())}${btn(T('Log expense','Guardar gasto'),'addExpense()','primary')}`)}
+ ${panel(`<h3>${T('Repair photos & receipts','Fotos y recibos')}</h3><small>${T('Private to this browser. Download copies before switching devices. Photos stay out of AI, shared files and cloud backups.','Solo en este navegador. Descarga copias antes de cambiar de dispositivo. Las fotos no se envían a IA ni a copias.')}</small>
+ <select aria-label="Photo type" id="pic-kind">${T(['Before','After','Receipt'],['Antes','Después','Recibo']).map(s=>'<option>'+s+'</option>').join('')}</select>
+ <input id="pic-note" placeholder="${T('Optional note','Nota opcional')}"><input type="file" accept="image/*" onchange="storePic(this.files[0])"><div id="gallery"></div>`)}
+ ${panel(`<h3>${T('Warranty check','Revisar garantía')}</h3><small>${T('Copy limits from your warranty booklet. Only the provider can confirm coverage, exclusions and eligibility.','Usa los límites de tu contrato. Solo el proveedor puede confirmar cobertura y exclusiones.')}</small>
+ ${field(T('Expires on','Vencimiento'),'w-date','date',w.date)}${field(T('Mileage limit','Límite de millas'),'w-mile','number',w.miles||'')}${btn(T('Check my limits','Revisar límites'),'warrantyCheck()')}
+ ${w.date||w.miles?note(expired?T('A limit you entered has been reached. Ask about other coverage.','Alcanzaste un límite. Pregunta por otras coberturas.'):T('No known limit exceeded. Verify mileage, start date and covered components.','No se superó un límite conocido. Verifica millas, fechas y cobertura.')):''}
+ ${link(T('Find warranty terms','Buscar condiciones'),queryUrl('manufacturer warranty booklet'))} ${link('NHTSA • '+T('Open recalls','Retiros pendientes'),'https://www.nhtsa.gov/recalls')}`)}
+ `));if(state.vehicle)gallery()
+}
+function dropRow(k,i){if(confirm(T('Remove this entry?','¿Eliminar registro?'))){records()[k].splice(i,1);persist();garagePage()}}
+function addReminder(){const name=el('rem-task').value.trim(),date=el('rem-date').value,miles=Number(el('rem-mile').value);if(!name||!date||miles<0)return showToast(T('Add a task and date','Agrega tarea y fecha'));records().reminders.push({name,date,miles});persist();garagePage()}
+function addExpense(){const name=el('expense').value.trim(),cost=Number(el('cost').value),date=el('paid').value;if(!name||!date||!(cost>0))return showToast(T('Check amount, name and date','Verifica importe, nombre y fecha'));records().expenses.unshift({name,date,cost:Math.round(cost*100)/100});persist();garagePage()}
+function warrantyCheck(){records().warranty={date:el('w-date').value,miles:Math.max(0,Number(el('w-mile').value))};persist();garagePage()}
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function calendarItem(i){
+ const r=records().reminders[i];const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const name=r.name.replace(/[\\,;\r\n]/g,' ').slice(0,75);
+ const file=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CarSense//Service//EN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@carsense','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+r.date.replaceAll('-',''),'SUMMARY:CarSense - '+name,'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+name,'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ download(new Blob([file],{type:'text/calendar'}),'CarSense.ics')
+}
+function pictureDB(){
+ return new Promise((ok,fail)=>{const r=indexedDB.open('carsense-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'}).createIndex('car','car');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)})
+}
+async function picAction(action){
+ const db=await pictureDB();
+ return new Promise((ok,fail)=>{const tx=db.transaction('photos','readwrite'),req=action(tx.objectStore('photos'));tx.oncomplete=()=>{db.close();ok(req.result)};tx.onabort=()=>fail(tx.error)})
+}
+async function storePic(file){
+ if(!file)return;const car=scopeKey(),label=el('pic-kind').value+' · '+today()+' '+el('pic-note').value;
+ try{const data=await photoData(file,1500,.84);await picAction(s=>s.add({id:crypto.randomUUID(),car,data,label}));if(car===scopeKey())gallery()}catch{showToast(T('Photo could not be saved','No se pudo guardar'))}
+}
+async function gallery(){
+ const dest=el('gallery');if(!dest)return;
+ try{const pics=await picAction(s=>s.index('car').getAll(scopeKey()));dest.replaceChildren();for(const pic of pics){
+ const block=document.createElement('details');block.innerHTML=`<summary>${esc(pic.label)}</summary><img alt="" loading="lazy"><a download="CarSense.jpg" class="btn">${T('Download','Descargar')}</a><button class="btn red">${T('Remove','Eliminar')}</button>`;block.querySelector('img').src=block.querySelector('a').href=pic.data;block.querySelector('button').onclick=async()=>{if(confirm(T('Delete this local image?','¿Eliminar la foto?'))){await picAction(s=>s.delete(pic.id));gallery()}};dest.append(block)}
+ }catch{dest.textContent=T('Browser photo storage unavailable','No hay almacenamiento para fotos')}}
+const cloudURL='https://rwmeqkeshqrxgfmjwzqr.supabase.co',publicKey='sb_publishable_uYIGX_-8XSBaD5mvKWmO4A_H_AicrDM';
+const storageNames=[STORAGE_KEYS.GARAGE,STORAGE_KEYS.MAINT_LOGS,STORAGE_KEYS.MAINT_SCHEDULES,STORAGE_KEYS.SAVED,'carsense.book','carsense.prefs'];
+function snapshot(){return {format:'carsense-v2',time:new Date().toISOString(),values:storageNames.map(k=>localStorage.getItem(k))}}
+function exportData(){download(new Blob([JSON.stringify(snapshot())],{type:'application/json'}),'CarSense-'+today()+'.json')}
+function restore(s){
+ try{
+ if(s?.format!=='carsense-v2'||!Array.isArray(s.values)||s.values.length!==6||JSON.stringify(s).length>7000000)throw Error();
+ const data=s.values.map(v=>{if(v!==null&&typeof v!=='string')throw Error();return JSON.parse(v,(k,o)=>{if(['__proto__','prototype','constructor'].includes(k))throw Error();return o})});
+ let [g,l,m,r,b,p]=data;
+ if(g&&(!Array.isArray(g.garage)||g.garage.some(x=>!/^veh_\d+$/.test(x?.id)||typeof x.model!=='string'||typeof x.make!=='string'))||p&&(!Array.isArray(p.tools)||p.tools.some(i=>!Number.isInteger(i)))||r&&(!Array.isArray(r)||r.some(x=>!x?.data||typeof x.title!=='string'||!['code','symptom'].includes(x.type)))||[l,m].some(v=>v&&Object.values(v).some(a=>!Array.isArray(a)||a.some(x=>typeof x?.service!=='string')))||b&&Object.values(b).some(x=>!x?.jobs||!x.checks||!x.warranty||![x.items,x.reminders,x.expenses].every(Array.isArray)||Object.values(x.jobs).some(j=>!Number.isInteger(j?.step)||j.step<0||j.step>5)))throw Error();
+ if(!confirm(T('Replace local records with this trusted backup? Download your current backup first. Local photos stay on this device.','¿Sustituir los registros locales? Guarda primero una copia. Las fotos se mantienen.')))return;
+ const old=snapshot();const write=a=>a.values.forEach((v,i)=>v===null?localStorage.removeItem(storageNames[i]):localStorage.setItem(storageNames[i],v));
+ try{write(s)}catch(e){write(old);throw e}location.reload()
+ }catch{showToast(T('Invalid backup or insufficient space','Copia no válida o falta espacio'))}
+}
+async function importData(f){if(!f)return;try{if(f.size>8000000)throw Error();restore(JSON.parse(await f.text()))}catch{showToast(T('Check your file','Verifica el archivo'))}}
+async function shareFamily(){
+ if(!state.vehicle)return openVehicleModal();
+ const v=state.vehicle;
+ const text=[getVehicleString(),formatMileage(v.mileage),...records().reminders.map(r=>r.date+' '+r.name),...(state.maintLogs[v.id]||[]).map(r=>r.date+' '+r.service+' '+r.mileage+' mi')].join('\n');
+ if(navigator.share){try{await navigator.share({title:'CarSense',text});return}catch(e){if(e.name==='AbortError')return}}
+ download(new Blob([text],{type:'text/plain'}),'CarSense-family.txt')
+}
+let account=null,rev;
+function backupPage(){
+ mount(pageTitle(T('Backup & family','Copias y familia'))+
+ panel(`<h3>${T('Share a vehicle summary','Compartir resumen')}</h3><p>${T('Send the selected vehicle, mileage, service dates and reminders. No VIN, photos or receipts.','Comparte vehículo, millas, servicios y avisos. Sin VIN, fotos ni recibos.')}</p>${btn(T('Share with family','Compartir con familia'),'shareFamily()')}`)+
+ panel(`<h3>${T('Device backup','Copia local')}</h3><p>${T('Includes all vehicles, VINs, reports, expenses, settings and notes. Keep the file private. Photos and receipts stay on this device.','Incluye autos, VIN, informes, gastos, preferencias y notas. Protege el archivo. Fotos y recibos se quedan aquí.')}</p>
+ ${btn(T('Download backup','Descargar copia'),'exportData()')}<label>${T('Restore a trusted file','Restaurar archivo de confianza')}<input type="file" accept=".json" onchange="importData(this.files[0])"></label>`)+
+ panel(`<h3>${T('Private cloud backup','Copia privada en la nube')}</h3><p>${T('Optional. Save the same records to Supabase on demand. Restore on a second device to sync. Signing out leaves local records here.','Opcional. Guarda los mismos registros en Supabase. Restaura en otro dispositivo. Cerrar sesión no borra datos locales.')}</p>
+ ${account?`<b>${esc(account.user.email)}</b><div id="last-sync"></div><div class="row">${btn(T('Back up now','Guardar ahora'),"cloud('save')","primary")}${btn(T('Restore','Restaurar'),"cloud('get')")}${btn(T('Sign out','Salir'),"cloud('logout')")}${btn(T('Delete cloud copy','Borrar copia'),"cloud('delete')","red")}</div>`:
+ `<form onsubmit="event.preventDefault();cloud('login')"><label>Email<input type="email" id="account-id" autocomplete="username" required></label><label>${T('Password','Contraseña')}<input id="account-pw" type="password" autocomplete="current-password" required minlength="8"></label><button class="btn primary">${T('Sign in','Entrar')}</button> ${btn(T('Create account','Crear cuenta'),"cloud('create')")}</form>`}
+ <p id="cloud-result" role="status"></p>`));
+ if(account)cloud('status')
+}
+async function cloud(op){
+ const msg=el('cloud-result');if(!msg||msg.dataset.busy)return;
+ msg.dataset.busy='1';msg.textContent='…';
+ async function call(path,method='GET',data){
+ const headers={apikey:publicKey,'Content-Type':'application/json'};
+ if(account)headers.Authorization='Bearer '+account.access_token;
+ if(method==='POST'||method==='PATCH'||method==='DELETE')headers.Prefer='return=representation';
+ const res=await fetch(cloudURL+path,{method,headers,body:data?JSON.stringify(data):undefined});const body=await res.json().catch(()=>null);
+ if(!res.ok)throw Error(body?.msg||body?.message||body?.error_description||T('Sign in again or retry later.','Vuelve a entrar o intenta más tarde.'));return body
+ }
+ try{
+ if(op==='login'||op==='create'){
+ const email=el('account-id').value.trim(),password=el('account-pw').value;
+ if(!el('account-id').checkValidity()||password.length<8)throw Error(T('Use an email and 8+ characters.','Usa correo y 8 caracteres o más.'));
+ const session=await call(op==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup','POST',{email,password});
+ el('account-pw').value='';
+ if(!session?.access_token){msg.textContent=T('Check your email to confirm. Return here to sign in after confirmation.','Confirma por correo y vuelve a entrar aquí.');return}
+ account=session;rev=undefined;backupPage();return
+ }
+ if(op==='logout'){try{await call('/auth/v1/logout?scope=local','POST')}finally{account=null;rev=undefined;backupPage()}return}
+ const path='/rest/v1/garage_backups',filter='?owner=eq.'+account.user.id;
+ const [remote]=await call(path+filter+'&select=revision,saved_at'+(op==='get'?',snapshot':''));
+ if(op==='status'){rev=remote?.revision||null;msg.textContent=remote?new Date(remote.saved_at).toLocaleString():T('No backup yet','No hay copias');return}
+ if(op==='get'){if(!remote)throw Error(T('No backup','Sin copia'));restore(remote.snapshot);msg.textContent='';return}
+ if((remote?.revision||null)!==rev)throw Error(T('Backup changed. Reopen this page and review before replacing it.','La copia cambió. Revisa antes de reemplazar.'));
+ if(op==='delete'&&!remote){msg.textContent='—';return}
+ if(!confirm(op==='delete'?T('Remove cloud copy permanently?','¿Eliminar la copia en nube?'):T('Save all device records including VINs to this account, replacing its cloud copy?','¿Guardar todos los datos y VIN en la cuenta y reemplazar la copia?'))){msg.textContent='';return}
+ const result=await call(path+(remote?filter+'&revision=eq.'+rev:''),op==='delete'?'DELETE':remote?'PATCH':'POST',op==='delete'?null:{owner:account.user.id,snapshot:snapshot(),revision:crypto.randomUUID(),saved_at:new Date().toISOString()});
+ if(!result?.length)throw Error(T('Backup changed. Reopen and review.','Revisa la copia de nuevo.'));
+ rev=op==='delete'?null:result[0].revision;msg.textContent=rev?T('Backup saved','Copia guardada'):T('Cloud copy removed','Copia eliminada')
+ }catch(e){msg.textContent=e.message}finally{delete msg.dataset.busy}
+}
+
+
+function glossary(){
+ const list=[
+ ['VIN','The 17-character ID for a specific modern vehicle. Look at the base of the windshield or on the driver’s door frame.','Identificador de 17 caracteres del vehículo. Busca en la base del parabrisas o en el marco de la puerta del conductor.'],
+ ['OBD-II / DTC','Your car’s computer can store trouble codes. A scanner reads them. A code describes a condition, not which part to buy.','La computadora guarda códigos que lee un escáner. Describen una condición, sin confirmar qué pieza comprar.'],
+ ['RPM','Engine speed in revolutions per minute. Idle means the engine is running without your foot on the gas.','Revoluciones por minuto del motor. Al ralentí, el motor gira sin pisar el acelerador.'],
+ ['Crank / Arranque','The sound of the starter turning the engine before it runs on its own. Different from a click or silence.','Sonido del motor de arranque que hace girar el motor antes de encender. Distinto de un clic o silencio.'],
+ ['Misfire / Falla de encendido','One or more cylinders didn’t produce power as expected. A flashing check engine light needs urgent attention.','Uno o más cilindros no generaron la potencia esperada. Una luz de motor intermitente requiere atención urgente.'],
+ ['PSI / TPMS','PSI measures air pressure. TPMS monitors tire pressure. For the recommended cold pressure, check the vehicle label by the driver’s door.','PSI mide la presión. TPMS la vigila en las llantas. Busca la presión en frío en la etiqueta de la puerta del conductor.'],
+ ['Coolant / Refrigerante','Fluid that carries heat away from the engine. Never open a hot cooling system.','Líquido que retira calor del motor. Nunca abras el sistema de enfriamiento caliente.'],
+ ['Torque / Par de apriete','How tightly a fastener is turned. Check the exact procedure and value in your vehicle’s service information.','Fuerza de giro al apretar. Verifica el valor y procedimiento exactos en el manual de servicio.'],
+ ['OEM','Original equipment manufacturer. Check fit by VIN before buying a part.','Fabricante del equipo original. Verifica la compatibilidad por VIN antes de comprar.'],
+ ['TSB / Recall','A service bulletin shares guidance with technicians. A safety recall is a separate action. Check recalls by VIN.','Un boletín orienta al técnico. Una campaña de seguridad es distinta. Consulta el VIN para verificar.']
+ ];
+ mount(pageTitle(T('Car words explained','Diccionario del auto'))+'<input type="search" aria-label="Search" placeholder="'+T('Search for a term','Busca una palabra')+'" oninput="for(const d of this.nextElementSibling.children)d.hidden=!d.textContent.toLowerCase().includes(this.value.toLowerCase())"><div>'+list.map(([k,a,b])=>panel('<h3>'+k+'</h3><p>'+T(a,b)+'</p>'+btn(T('Listen','Escuchar'),'say(this.previousElementSibling.textContent)'))).join('')+'</div>')
+}
+function toggleLanguage(){prefs.lang=es()?'en':'es';if(persist())location.reload()}
+function localize(){
+ if(!es())return;
+ const luces=[
+ ['Presión de aceite','La baja presión de aceite puede dañar el motor.','Detente en un lugar seguro, apaga el motor y pide ayuda antes de arrancar.'],
+ ['Temperatura','El motor podría estar sobrecalentado.','Detente en un lugar seguro, apaga el motor y pide ayuda. Nunca abras el sistema caliente.'],
+ ['Frenos','El freno de estacionamiento puede estar activado o podría haber una falla.','Detente con seguridad. Si sigue encendida con el freno de estacionamiento suelto, pide una grúa.'],
+ ['Carga','Puede haber un problema con la carga eléctrica.','Detente en un lugar seguro, apaga el motor y pide asistencia.'],
+ ['Motor','Una luz fija indica una falla registrada.','Consulta los códigos. Si la luz parpadea o el motor tiembla, detente en un lugar seguro y pide ayuda.'],
+ ['Motor intermitente','Una luz intermitente puede indicar una falla de encendido grave.','Detente con seguridad, apaga el motor y pide asistencia.'],
+ ['ABS','Los frenos antibloqueo podrían no funcionar.','Pide una revisión pronto. Si cambia el frenado o ves la luz roja de frenos, detente con seguridad y pide una grúa.'],
+ ['Presión de llantas','La presión podría estar baja o el sistema de monitoreo podría fallar.','Detente con seguridad y compara la presión con la etiqueta de la puerta. No conduzcas con una llanta dañada o desinflada.'],
+ ['Bolsa de aire','Una falla puede reducir la protección en un choque.','Busca una revisión profesional pronto. Evita tocar los conectores.'],
+ ['Tracción','El control de tracción podría estar apagado o no disponible.','Revisa el manual. Si parpadea, el sistema puede estar actuando en una superficie resbaladiza.'],
+ ['Filtro diésel','La advertencia del filtro requiere consultar el manual específico.','Lee el mensaje, sigue el manual y pide servicio si persiste.'],
+ ['Escape diésel','Un nivel bajo de DEF o una falla del sistema puede limitar el funcionamiento.','Consulta el mensaje exacto y sigue las instrucciones del fabricante.']
+ ];
+ DASHBOARD_LIGHTS.forEach((l,i)=>{let [short,meaning,action]=luces[i];Object.assign(l,{short,meaning,name:'Aviso de '+short,actions:[action],symptomPrompt:'Veo el aviso de '+short+'. ¿Qué debo revisar?'})});
+ const fluidos=[
+ ['Transparente','Agua u otro líquido claro','Podría ser condensación. Si sospechas combustible o líquido de frenos, evita conducir y pide ayuda.'],
+ ['Marrón o negro','Aceite o líquido usado','Si ves pérdida de aceite o la luz de presión, detente en un lugar seguro y apaga el motor.'],
+ ['Rojo o rosa','Líquido de transmisión o refrigerante','Varios líquidos comparten color. Pide una revisión antes de conducir.'],
+ ['Verde o amarillo','Posible refrigerante','Detente si se sobrecalienta. Nunca abras el sistema caliente.'],
+ ['Ámbar','Aceite o líquido de frenos','Si está cerca de una rueda o cambia el frenado, no conduzcas. Pide una grúa.'],
+ ['Otro','Líquido desconocido','No lo toques ni lo huelas de cerca. Pide una revisión antes de conducir.']
+ ];
+ FLUID_LEAK_COLORS.forEach((f,i)=>{[f.label,f.likelyFluid,f.note]=fluidos[i]});
+ renderDashLights();el('symptom-notes').placeholder='Por ejemplo, escucho un chirrido al frenar.';
+ 
+ document.documentElement.lang='es';
+ const dict=new Map(`Home|Inicio
+Triage This Light|Revisar esta luz
+Find a Shop →|Buscar taller →
+Pull Over / Tow Recommended|Detente y pide una grúa
+Lower urgency · Verify before driving|Menor urgencia · Verifica antes de conducir
+Schedule Service Soon|Solicita servicio pronto
+Use while safely parked. CarSense helps you prepare questions for a certified technician. It cannot diagnose your vehicle or verify driving safety.|Usa la aplicación al estacionarte con seguridad. CarSense te ayuda a preparar preguntas para el técnico. No diagnostica ni confirma si es seguro conducir.
+Shops|Talleres
+Codes|Códigos
+Symptoms|Síntomas
+Lights|Luces
+Service|Servicio
+Saved|Guardado
+No vehicle set (optional)|Sin vehículo (opcional)
+Garage|Garaje
+Tap to decode VIN or pick Year, Make, Model & Engine|Introduce el VIN o elige año, marca, modelo y motor
+Set Up|Configurar
+Clear|Quitar
+Car care, one step at a time|Cuida tu auto paso a paso
+CarSense offers possible next checks. It is not a certified technician and cannot diagnose your vehicle or certify it is safe to drive.|CarSense sugiere qué revisar. No es un técnico certificado y no puede diagnosticar ni garantizar que sea seguro conducir.
+Explain a scanner code|Explicar un código
+Enter one or more codes from a scan tool (e.g. P0420, or P0171 + P0174).|Introduce uno o más códigos del escáner (ej. P0420 o P0171 + P0174).
++ Add|+ Agregar
+Translate Code|Explicar código
+Try common single or multi-code examples|Prueba estos ejemplos
+Organizing your clues.|Organizando tus pistas.
+Describe a problem|Describe el problema
+Tell us what you're noticing—no car jargon needed.|Cuéntanos qué notas con tus propias palabras.
+1. What are you noticing?|1. ¿Qué notas?
+What color is the fluid?|¿De qué color es el líquido?
+Tap a swatch|Elige un color
+2. When does it happen?|2. ¿Cuándo sucede?
+(select all that apply)|(elige todas las opciones que correspondan)
+3. Describe it in your own words|3. Descríbelo con tus palabras
+(optional)|(opcional)
+Check My Symptom|Revisar el síntoma
+Reviewing possible causes and next checks|Revisando posibles causas y riesgos
+Dashboard Light Decoder|Luces del tablero
+Tap the symbol lit up on your dashboard for instant safety guidance.|Elige el símbolo que aparece en el tablero para ver recomendaciones.
+All Lights|Todas
+Red (Urgent)|Rojo (urgente)
+Yellow / Amber|Amarillo
+Maintenance & recalls|Servicio y campañas
+Set Up My Vehicle|Agregar mi vehículo
+Log Book|Registro
+Manuals & specs|Manuales
+NHTSA Recalls|Campañas
+Service bulletins|Boletines
+Maintenance Log Book|Registro de mantenimiento
+Current Odometer (mi)|Millas actuales
+Update|Actualizar
+Log Completed Maintenance|Registrar mantenimiento
+Maintenance Service|Servicio
+Date Completed|Fecha
+Mileage When Done|Millas al terminar
+Interval (Miles)|Intervalo (millas)
+Or Time (Months)|O tiempo (meses)
+Notes / Shop / Fluid Used|Notas / taller / líquido
+(Optional)|(opcional)
+Save to Log Book|Guardar
+Saved Reports|Informes guardados
+Keep these handy when talking to your repair shop.|Tenlos a mano para hablar con tu taller.
+Shop Sheet|Hoja para el taller
+My Garage & Vehicle|Mi garaje
+Save multiple household vehicles & switch anytime|Guarda varios vehículos y cambia cuando quieras
+Saved in My Garage|En mi garaje
++ Add Another Vehicle|+ Agregar vehículo
+VIN Decoder|Usar VIN
+Scan a VIN photo|Escanear VIN
+Manual Entry|Entrada manual
+17-Character VIN|VIN de 17 caracteres
+Decode VIN|Consultar VIN
+Try Sample VIN|Probar ejemplo
+Where do I find my VIN?|¿Dónde encuentro el VIN?
+Year|Año
+Make|Marca
+Model|Modelo
+Trim|Versión
+Drivetrain|Tracción
+Engine|Motor
+Current Mileage|Millas actuales
+Save as My Vehicle|Guardar como mi vehículo
+Quick Presets|Ejemplos
+Auto-Load Trims & Engines|Buscar versiones y motores
+Not Sure / Skip|No sé / Omitir
+Save Vehicle|Guardar vehículo
+Driver Shop Handoff Sheet|Hoja para el taller
+Copy Summary|Copiar resumen
+Print|Imprimir
+No Start|No arranca
+Strange Noise|Ruido extraño
+Vibration|Vibración
+Power Loss|Pérdida de potencia
+Warning Light|Luz de alerta
+Fluid Leak|Fuga
+Smoke or Smell|Humo u olor
+Brakes|Frenos
+Steering|Dirección
+Shifting|Cambios
+Overheating|Sobrecalentamiento
+Electrical|Sistema eléctrico
+Cold start|Motor frío
+At idle|Al ralentí
+Accelerating|Al acelerar
+Cruising|En marcha
+Braking|Al frenar
+Turning|Al girar
+Over bumps|En baches
+When warm|En caliente
+After parking|Al estacionar
+Intermittent|Intermitente
+Constant|Constante
+Possibilities to explore|Posibilidades a explorar
+Save Report|Guardar informe
+What to observe while parked|Qué observar al estacionar
+Find service notices|Buscar boletines
+Suggest maintenance intervals with AI|Sugerir intervalos con IA
+Check model recalls|Ver campañas del modelo
+Copy VIN|Copiar VIN
+Find a Top-Rated Shop|Buscar un taller
+Shop Type|Tipo de taller
+Best Match|Mejor opción
+Dealership|Concesionario
+Find Highest-Rated Shops Near Me|Buscar talleres cerca`.split('\n').map(s=>s.split('|')));
+ function apply(n){
+ if(n.nodeType===3){const t=n.data.trim();if(dict.has(t)&&!n.parentElement?.closest('script,style,input,option,textarea,.cs,.preserve'))n.data=n.data.replace(t,dict.get(t));return}
+ if(n.nodeType===1)for(const child of n.childNodes)apply(child)
+ }
+ el('scope').textContent=dict.get(el('scope').textContent)||el('scope').textContent;
+ apply(document.body);
+ new MutationObserver(items=>{for(const i of items)for(const n of i.addedNodes)apply(n)}).observe(document.body,{subtree:true,childList:true})
+}
+
+
     initializeCarSense();
+    beginExtras();
   </script>
 </body>
 </html>

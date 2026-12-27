@@ -1,8 +1,1 @@
-{
-"name": "CarSense — Plain-English Car Diagnostics",
-"short_name": "CarSense",
-"start_url": "/",
-"display": "standalone",
-"background_color": "#0f172a",
-"theme_color": "#0f172a"
-}
+{"name":"CarSense • Car care, one step at a time","short_name":"CarSense","start_url":"/","display":"standalone","theme_color":"#0f172a","background_color":"#f8fafc"}
