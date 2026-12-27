@@ -88,8 +88,15 @@
 .cs .btn,.csbtn,.cs summary{font-size:13px;font-weight:700;border:1px solid var(--edge);border-radius:12px;padding:10px 12px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;line-height:1.35;text-align:left;color:var(--blue);background:var(--paper);margin:3px 0}
 .cs .wide,.cs summary{width:100%;justify-content:space-between}.cs summary:after{content:'+'}.cs details[open]>summary:after{content:'−'}.cs .primary{background:#066c99;color:#fff;border-color:transparent}.cs .red{color:#b32039;background:#fff1f3;border-color:#fecdd3}.cs .on,.cs .btn[aria-pressed=true]{background:var(--pale);border-color:#0284c7}.cs .btn:active,.cs .tile:active{transform:translateY(1px)}.cs button:disabled{opacity:.55}.cs .note,.cs.note{background:var(--pale);padding:12px 14px;border-radius:12px;font-size:13px;color:var(--ink);border-left:3px solid #0284c7;line-height:1.55;margin:10px 0}.cs .note b{display:block;margin-bottom:2px}.cs .warn{background:#fff5db;color:#683608;border-color:#e99418}
 .cs input:not([type=checkbox]),.cs textarea,.cs select{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:10px;width:100%;padding:10px;margin:5px 0 8px}.cs label{display:block;margin:8px 0;font-size:13px;font-weight:600}.cs input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:8px;accent-color:#036998}.cs progress{width:100%;height:9px;accent-color:var(--blue)}.cs .sketch{width:100%;height:134px;background:var(--pale);color:var(--blue);border-radius:12px;margin:12px 0}.cs img,.cs video,.cs audio{max-width:100%;border-radius:10px}.cs .frame{display:inline-block;position:relative;margin-top:10px}.cs .pin{position:absolute;transform:translate(-50%,-50%);border:3px solid white;width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 3px #f97316;pointer-events:none}.cs a:not(.btn){text-decoration:underline;color:var(--blue)}.cs hr{border-color:var(--edge);margin:12px 0}#toast{white-space:normal;max-width:92vw;width:max-content;bottom:95px}
-html{overflow-wrap:anywhere}.cs .row>*{min-width:0}.cs input,.cs textarea,.cs select{font-size:16px}.cs .tile{text-align:left}html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#80d6ff;--pale:#163650;--paper:#15243a;--base:#0c1727}
-.night body,.night #app-shell{background:var(--base)!important;color:var(--ink)}.night :is(.bg-white,.bg-slate-50,.bg-slate-100,nav,.bg-slate-200,input,select,textarea){background:var(--paper)!important;color:var(--ink)!important;border-color:var(--edge)!important}.night :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.text-slate-500,.text-slate-400){color:var(--ink)!important}.night :is([class*="bg-amber-"],[class*="bg-sky-50"],[class*="bg-rose-50"],[class*="bg-emerald-50"]) :is(p,span,strong){color:#14213a!important}.night .cs .note:not(.warn){color:var(--ink)}.night .cs .tile:first-child{background:#14557d}
+html{overflow-wrap:anywhere}.cs .row>*{min-width:0}.cs input,.cs textarea,.cs select{font-size:16px}.cs .tile{text-align:left}.night nav .nav-btn[aria-current] span,.night header button[class*="bg-sky-500"] span{color:var(--blue)!important}
+.night [class*="bg-sky-50/"] :is(span,p,strong){color:var(--ink)!important}
+.night button[class*="bg-sky-50/"]{color:var(--blue)!important}
+.night :is(.bg-sky-50,.bg-amber-50,.bg-rose-50,.bg-emerald-50) :is(p,span,strong){color:#13233c!important}
+.night nav .nav-btn[aria-current]{background:var(--pale)!important}
+#category-grid button{overflow-wrap:normal;hyphens:auto}html[lang=es] #category-grid button{font-size:11px;padding:10px 7px}
+#interview{scroll-margin-top:88px}.cs .warn{color:#7f1d1d!important;background:#fff2ed!important}
+html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#80d6ff;--pale:#163650;--paper:#15243a;--base:#0c1727}
+.night body,.night #app-shell{background:var(--base)!important;color:var(--ink)}.night :is(.bg-white,.bg-slate-50,.bg-slate-100,nav,.bg-slate-200,input,select,textarea){background:var(--paper)!important;color:var(--ink)!important;border-color:var(--edge)!important}.night :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.text-slate-500,.text-slate-400){color:var(--ink)!important}.night :is(.bg-amber-50,.bg-amber-100,.bg-sky-50,.bg-rose-50,.bg-emerald-50,.bg-amber-500) :is(p,span,strong){color:#14213a!important}.night .cs .note:not(.warn){color:var(--ink)}.night .cs .tile:first-child{background:#14557d}
 @media print{.cs:not(#handoff-modal *){display:none!important}}
 </style></head>
 <body class="bg-slate-200 text-slate-800 min-h-screen flex justify-center">
@@ -567,7 +574,7 @@ html{overflow-wrap:anywhere}.cs .row>*{min-width:0}.cs input,.cs textarea,.cs se
 
       <!-- Unobtrusive Safety Disclaimer -->
       <p class="text-[11px] text-center text-slate-400 px-3 pt-2 leading-relaxed">
-        CarSense helps you prepare for an inspection. It cannot diagnose a vehicle or tell you it is safe to drive. Use only while safely parked.
+        Use while safely parked. CarSense helps you prepare questions for a certified technician. It cannot diagnose your vehicle or verify driving safety.
       </p>
     </main>
 
@@ -1218,6 +1225,10 @@ html{overflow-wrap:anywhere}.cs .row>*{min-width:0}.cs input,.cs textarea,.cs se
     }
 
     function persistVehicle(vehData) {
+      if(!state.editingNewVehicle&&state.vehicle){
+        const old=state.vehicle,changed=['make','model','year'].some(k=>String(old[k]).toLowerCase()!==String(vehData[k]).toLowerCase())||(old.vin&&vehData.vin&&old.vin!==vehData.vin);
+        if(changed)state.editingNewVehicle=true;
+      }
       const id = (!state.editingNewVehicle && state.activeVehicleId)
         ? state.activeVehicleId
         : `veh_${Date.now()}`;
@@ -1431,6 +1442,7 @@ html{overflow-wrap:anywhere}.cs .row>*{min-width:0}.cs input,.cs textarea,.cs se
     }
 
     function removeGarageVehicle(id) {
+      if(!confirm(T("Remove this vehicle from the garage? Its history will no longer be visible. Back up first if you need it.","¿Quitar el vehículo? Su historial ya no estará visible. Guarda una copia primero.")))return;
       state.garage = state.garage.filter(v => v.id !== id);
       if (state.activeVehicleId === id) {
         state.activeVehicleId = state.garage[0]?.id ?? null;
@@ -2003,7 +2015,7 @@ ${isMulti ? "Explain whether these codes could be related without assuming a com
         `;
       }).join("");
 
-      timingWrap.innerHTML = TIMING_OPTIONS.map(t => {
+      timingWrap.innerHTML = (state.selectedCategory==="No Start"?["Cold start","When warm","After parking","Intermittent","Constant"]:TIMING_OPTIONS).map(t => {
         const active = state.selectedTimings.has(t);
         return `
           <button
@@ -2079,8 +2091,8 @@ ${isMulti ? "Explain whether these codes could be related without assuming a com
       renderFluidLeakGuide(); renderInterview();
     }
 
-    function selectCategory(catId) {
-      interview=[];
+    function selectCategory(catId) { if(catId!==state.selectedCategory)requestAnimationFrame(()=>el("interview")?.scrollIntoView({block:"nearest",behavior:"smooth"}));
+      interview=[];state.selectedTimings.clear();
       state.selectedCategory = state.selectedCategory === catId ? null : catId;
       if (state.selectedCategory !== "Fluid Leak") {
         state.selectedFluidColor = null;
@@ -2137,7 +2149,10 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
 
       try {
         const requestedFor=scopeKey();const data = await requestCarSense("symptoms", userPrompt);if(requestedFor!==scopeKey())return;
-        data.context=[notes,guided,timings,followUpText].filter(Boolean).join(" · ");
+        data.context=[notes,guided,timings==='Not specified'?'':timings,followUpText].filter(Boolean).join(" · ");
+        if(['Brakes','Steering','Overheating','Smoke or Smell'].includes(state.selectedCategory)||state.selectedCategory==='Warning Light'&&interview[0]?.i===1){
+          data.urgency="stop";data.urgencySummary=T("Stop somewhere safe and get professional help. Do not try to reproduce this symptom.","Detente en un lugar seguro y pide ayuda profesional. No repitas la falla.");
+        }
         data.followups=followUpText; state.lastSymptomResult = data;
         resultEl.innerHTML = buildSymptomResultHTML(data, false);
         resultEl.classList.remove("hidden");
@@ -2340,7 +2355,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function triageFromDashLight(promptText) {
+    function triageFromDashLight(promptText) { interview=[]; state.selectedTimings.clear();
       state.selectedCategory = "Warning Light";
       document.getElementById("symptom-notes").value = promptText;
       renderSymptomControls();
@@ -3711,7 +3726,7 @@ function renderInterview(){
  const q=nextQuestion(),cat=state.selectedCategory;
  if(!cat){box.innerHTML='';return}
  box.innerHTML=panel(`<div class="tag">${T('A few clues','Algunas pistas')} · ${Math.min(interview.length+1,3)}/3</div>
- ${['Smoke or Smell','Brakes','Steering','Overheating'].includes(cat)?note(T('Stop safely and get professional help. For fire or immediate danger, call emergency services. Do not try to reproduce the issue.','Detente en un lugar seguro y pide ayuda profesional. Si hay fuego o peligro llama a emergencias. No repitas la falla.'),true):''}
+ ${(['Smoke or Smell','Brakes','Steering','Overheating'].includes(cat)||cat==='Warning Light'&&interview[0]?.i===1)?note(T('Stop safely and get professional help. For fire or immediate danger, call emergency services. Do not try to reproduce the issue.','Detente en un lugar seguro y pide ayuda profesional. Si hay fuego o peligro llama a emergencias. No repitas la falla.'),true):''}
  ${interview.map(a=>`<small>${esc(a.q)} <b>${esc(a.a)}</b></small>`).join('')}
  ${q?`<h3>${q[es()?1:0]}</h3><div class="row">${q[es()?3:2].split('|').map((x,i)=>btn(x,'answer('+i+')')).join('')}${btn(T('Not sure','No sé'),'answer(-1)')}</div>`:note(T('Add any details below, then check your symptom.','Agrega los detalles y revisa el síntoma.'))}
  ${interview.length?btn(T('Back one answer','Volver'),'interview.pop();renderInterview()'):''}`)
@@ -3913,14 +3928,14 @@ async function analyzeFile(){
  const send=el('inspect'),box=el('findings'),file=mediaPayload;send.disabled=true;box.textContent=T('Reviewing clues…','Revisando pistas…');
  try{
  const d=await requestCarSense('inspect',modes()[mediaMode]+' | '+getVehiclePromptContext()+' | '+el('media-context').value,file);if(!box.isConnected||file!==mediaPayload)return;latestClue=d;
- if(el('mark')&&d.x<=100&&d.y<=100&&mediaMode===0){const m=el('mark');m.hidden=false;m.style.left=d.x+'%';m.style.top=d.y+'%'}
+ if(el('mark')&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.y>=0&&d.x<=100&&d.y<=100&&mediaMode===0){const m=el('mark');m.hidden=false;m.style.left=d.x+'%';m.style.top=d.y+'%'}
  box.innerHTML=note(T('Possible match only. Compare with your manual before acting.','Posible coincidencia. Verifica en tu manual.'))+`<h3>${esc(d.clue)}</h3><p>${esc(d.next)}</p><p>${esc(d.question)}</p>`+
  ([2,3,4].includes(mediaMode)?`<label>${T('Review and correct','Revisar y corregir')}<input id="reading" maxlength="90" value="${esc(d.reading)}"></label>`:'')+btn(T('Use this clue','Usar esta pista'),'useClue()')
  }catch(e){box.textContent=e.message}finally{send.disabled=false}
 }
 function useClue(){
  const raw=el('reading')?.value.trim().toUpperCase();
- if(mediaMode===3){if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(raw))return showToast(T('Check all 17 characters','Revisa los 17 caracteres'));openVehicleModal();el('vin-input').value=raw;handleVinInput(el('vin-input'));return}
+ if(mediaMode===3){if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(raw))return showToast(T('Check all 17 characters','Revisa los 17 caracteres'));openVehicleModal();if(state.vehicle&&state.vehicle.vin!==raw)startAddingNewVehicle();el('vin-input').value=raw;handleVinInput(el('vin-input'));return}
  if(mediaMode===2){if(!parseCodesFromText(raw).length)return showToast(T('Check code','Verifica código'));switchTab('code');el('obd-input').value=raw;addCodeFromInput();return}
  if(mediaMode===4){if(raw){records().items.push({name:raw});persist();go('kit')}return}
  el('symptom-notes').value+=' '+latestClue.clue;switchTab('symptom');interview=[];state.selectedCategory=mediaMode===5?'Strange Noise':mediaMode===1?'Warning Light':null;renderSymptomControls()
@@ -4067,8 +4082,40 @@ function glossary(){
 function toggleLanguage(){prefs.lang=es()?'en':'es';if(persist())location.reload()}
 function localize(){
  if(!es())return;
+ const luces=[
+ ['Presión de aceite','La baja presión de aceite puede dañar el motor.','Detente en un lugar seguro, apaga el motor y pide ayuda antes de arrancar.'],
+ ['Temperatura','El motor podría estar sobrecalentado.','Detente en un lugar seguro, apaga el motor y pide ayuda. Nunca abras el sistema caliente.'],
+ ['Frenos','El freno de estacionamiento puede estar activado o podría haber una falla.','Detente con seguridad. Si sigue encendida con el freno de estacionamiento suelto, pide una grúa.'],
+ ['Carga','Puede haber un problema con la carga eléctrica.','Detente en un lugar seguro, apaga el motor y pide asistencia.'],
+ ['Motor','Una luz fija indica una falla registrada.','Consulta los códigos. Si la luz parpadea o el motor tiembla, detente en un lugar seguro y pide ayuda.'],
+ ['Motor intermitente','Una luz intermitente puede indicar una falla de encendido grave.','Detente con seguridad, apaga el motor y pide asistencia.'],
+ ['ABS','Los frenos antibloqueo podrían no funcionar.','Pide una revisión pronto. Si cambia el frenado o ves la luz roja de frenos, detente con seguridad y pide una grúa.'],
+ ['Presión de llantas','La presión podría estar baja o el sistema de monitoreo podría fallar.','Detente con seguridad y compara la presión con la etiqueta de la puerta. No conduzcas con una llanta dañada o desinflada.'],
+ ['Bolsa de aire','Una falla puede reducir la protección en un choque.','Busca una revisión profesional pronto. Evita tocar los conectores.'],
+ ['Tracción','El control de tracción podría estar apagado o no disponible.','Revisa el manual. Si parpadea, el sistema puede estar actuando en una superficie resbaladiza.'],
+ ['Filtro diésel','La advertencia del filtro requiere consultar el manual específico.','Lee el mensaje, sigue el manual y pide servicio si persiste.'],
+ ['Escape diésel','Un nivel bajo de DEF o una falla del sistema puede limitar el funcionamiento.','Consulta el mensaje exacto y sigue las instrucciones del fabricante.']
+ ];
+ DASHBOARD_LIGHTS.forEach((l,i)=>{let [short,meaning,action]=luces[i];Object.assign(l,{short,meaning,name:'Aviso de '+short,actions:[action],symptomPrompt:'Veo el aviso de '+short+'. ¿Qué debo revisar?'})});
+ const fluidos=[
+ ['Transparente','Agua u otro líquido claro','Podría ser condensación. Si sospechas combustible o líquido de frenos, evita conducir y pide ayuda.'],
+ ['Marrón o negro','Aceite o líquido usado','Si ves pérdida de aceite o la luz de presión, detente en un lugar seguro y apaga el motor.'],
+ ['Rojo o rosa','Líquido de transmisión o refrigerante','Varios líquidos comparten color. Pide una revisión antes de conducir.'],
+ ['Verde o amarillo','Posible refrigerante','Detente si se sobrecalienta. Nunca abras el sistema caliente.'],
+ ['Ámbar','Aceite o líquido de frenos','Si está cerca de una rueda o cambia el frenado, no conduzcas. Pide una grúa.'],
+ ['Otro','Líquido desconocido','No lo toques ni lo huelas de cerca. Pide una revisión antes de conducir.']
+ ];
+ FLUID_LEAK_COLORS.forEach((f,i)=>{[f.label,f.likelyFluid,f.note]=fluidos[i]});
+ renderDashLights();el('symptom-notes').placeholder='Por ejemplo, escucho un chirrido al frenar.';
+ 
  document.documentElement.lang='es';
  const dict=new Map(`Home|Inicio
+Triage This Light|Revisar esta luz
+Find a Shop →|Buscar taller →
+Pull Over / Tow Recommended|Detente y pide una grúa
+Lower urgency · Verify before driving|Menor urgencia · Verifica antes de conducir
+Schedule Service Soon|Solicita servicio pronto
+Use while safely parked. CarSense helps you prepare questions for a certified technician. It cannot diagnose your vehicle or verify driving safety.|Usa la aplicación al estacionarte con seguridad. CarSense te ayuda a preparar preguntas para el técnico. No diagnostica ni confirma si es seguro conducir.
 Shops|Talleres
 Codes|Códigos
 Symptoms|Síntomas
