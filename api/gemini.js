@@ -31,6 +31,19 @@ function filterText(text){
   return text.replace(/\b[A-HJ-NPR-Z0-9]{17}\b/ig,'[VIN]').replace(/\S+@\S+\.\S+/g,'[email]')
     .replace(/\b\d{3}[-. ]?\d{3}[-. ]?\d{4}\b/g,'[phone]');
 }
+function manualMatches(sources,prompt){
+  const vehicle=prompt.match(/^((?:19|20)\d\d)\s+\S+\s+(\S+)/);
+  if(!vehicle)return sources;
+  const [,year,model]=vehicle;
+  const compact=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const exact=sources.filter(({uri,title})=>{
+    const text=title+' '+uri;
+    return text.includes(year)&&compact(text).includes(compact(model));
+  });
+  const matches=exact.length?exact:sources.filter(({uri,title})=>!/(?:19|20)\d\d/.test(title+' '+uri));
+  const manuals=matches.filter(({uri,title})=>/manual|handbook/i.test(title+' '+uri));
+  return manuals.length?manuals:matches;
+}
 function safeSources(rows){
   return (Array.isArray(rows)?rows:[]).flatMap(r=>{
     try{
@@ -91,7 +104,8 @@ module.exports = async function handler(req, res) {
       });
       if([429,432,433].includes(upstream.status))return pause(upstream);
       if(!upstream.ok)throw Error();
-      const sources=safeSources((await upstream.json()).results);
+      const links=safeSources((await upstream.json()).results);
+      const sources=task==='references'?manualMatches(links,data.prompt):links;
       if(!sources.length)throw Error();
       const text=task==='shops'?lang('Search results via Tavily. Confirm location, services and reviews before booking.','Resultados de Tavily. Confirma ubicación, servicios y opiniones antes de reservar.'):
         lang('Sources via Tavily. Check the year, model, engine and applicability with the manufacturer.','Fuentes de Tavily. Confirma año, modelo, motor y compatibilidad con el fabricante.');
