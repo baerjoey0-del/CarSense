@@ -1,7 +1,17 @@
 // Keep these maps bounded. Each warm function instance has its own burst guard.
 // Hard shared limits belong to the free provider accounts and Tavily key.
 const budgets = new Map(), backoff = new Map();
-const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
+function searchDomains(task,prompt){
+  if(task==='bulletins')return {include_domains:['nhtsa.gov']};
+  if(task!=='references')return {};
+  const automakers={ford:'ford.com',lincoln:'lincoln.com',chevrolet:'chevrolet.com',gmc:'gmc.com',
+    toyota:'toyota.com',lexus:'lexus.com',honda:'honda.com',acura:'acura.com',nissan:'nissanusa.com',
+    subaru:'subaru.com',hyundai:'hyundaiusa.com',kia:'kia.com',ram:'mopar.com',jeep:'mopar.com',
+    dodge:'mopar.com',chrysler:'mopar.com',tesla:'tesla.com',mazda:'mazdausa.com',volkswagen:'vw.com'};
+  const make=prompt.toLowerCase().match(/^\s*(?:\d{4}\s+)?([a-z]+)\s/)?.[1];
+  return Object.hasOwn(automakers,make)?{include_domains:[automakers[make]]}:{};
+}
 function reserve(network, kind) {
   const now = Date.now(), web = kind === 'search';
   const bins = [[network,60000,web?5:10],[network,86400000,web?20:70],
@@ -76,7 +86,7 @@ module.exports = async function handler(req, res) {
       const upstream=await fetch('https://api.tavily.com/search',{
         method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
         body:JSON.stringify({query:filterText(data.prompt),search_depth:'basic',auto_parameters:false,max_results:5,
-          include_answer:false,include_raw_content:false,...(task==='bulletins'?{include_domains:['nhtsa.gov']}: {})}),
+          include_answer:false,include_raw_content:false,...searchDomains(task,data.prompt)}),
         signal:AbortSignal.timeout(12000)
       });
       if([429,432,433].includes(upstream.status))return pause(upstream);
@@ -114,7 +124,7 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify(payload), signal: AbortSignal.timeout(22000)
       });
       if(upstream.status===429)return pause(upstream);
-      if(upstream.status===404||upstream.status>=500)continue;
+      if(upstream.status===404||upstream.status>=500){usage.retryReason=upstream.status;continue}
       if(!upstream.ok)break;
       const result=await upstream.json();
       usage.tokens+=Number(result.usageMetadata?.totalTokenCount)||0;
@@ -125,7 +135,8 @@ module.exports = async function handler(req, res) {
       if(!schema)return finish(200,{text,sources:[]});
       const value=JSON.parse(text);
       if(matches(value,schema))return finish(200,value);
-    }catch(e){if(!['TimeoutError','TypeError','SyntaxError'].includes(e.name))break}
+      usage.retryReason='schema';
+    }catch(e){if(!['TimeoutError','TypeError','SyntaxError'].includes(e.name))break;usage.retryReason=e.name}
   }
   return finish(503,{error:lang('No complete AI answer available. Try again later.','La IA no pudo responder. Inténtalo más tarde.')});
 };
