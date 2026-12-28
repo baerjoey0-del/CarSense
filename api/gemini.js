@@ -39,10 +39,18 @@ function documentFilter(task,car){
       if(u.protocol!=='https:'||!domains.some(d=>u.hostname===d||u.hostname.endsWith('.'+d)))return false;
       const label=clean([row.title,decodeURIComponent(u.pathname)].join(' '));
       const body=clean(String(row.content||''));
-      const combined=bulletin?label+' '+body:label;
+      // NHTSA path years are publication dates. Match the model year only in the text.
+      const heading=clean(/^https?:/i.test(row.title||'')?'':String(row.title||''));
+      const titleYears=heading.split(' ').filter(x=>/^(19|20)\d{2}$/.test(x));
+      if(bulletin&&titleYears.length&&modelRE.test(heading)&&!titleYears.includes(car.year))return false;
+      const combined=bulletin?heading+' '+body:label;
       const exact=combined.split(' ').includes(car.year)&&modelRE.test(combined);
       if(!exact)return false;
-      if(bulletin)return u.pathname.toLowerCase().includes('/tsbs/')&&combined.replaceAll(' ','').includes(clean(make).replaceAll(' ',''));
+      if(bulletin){
+        const words=combined.split(' ');
+        const nearby=words.some((w,i)=>w===car.year&&modelRE.test(words.slice(Math.max(0,i-6),i+8).join(' ')));
+        return nearby&&u.pathname.toLowerCase().includes('/tsbs/')&&combined.replaceAll(' ','').includes(clean(make).replaceAll(' ',''));
+      }
       if(['honda','ford','toyota','chevrolet','subaru','ram'].includes(make)&&!/(manual|handbook|owners|maintenance)/.test(label+' '+body))return false;
       return /manual|handbook|owners|maintenance|owner s guide/.test(label+' '+body);
     }catch{return false}

@@ -118,9 +118,10 @@
     }
 
 // Only cache public manual and bulletin searches on disk.
-const CACHE='carsense.literature.v2', USE='carsense.usage.v1', PAUSE='carsense.paused';
+const CACHE='carsense.literature.v3', USE='carsense.usage.v1', PAUSE='carsense.paused';
 const pending=new Map(), recent=new Map(), cooldown={}, limits={search:8};
 let cacheEpoch=0, paused=false, memoryUse;
+try{localStorage.removeItem('carsense.literature.v2')}catch{}
 try{paused=localStorage.getItem(PAUSE)==='true'}catch{}
 function putLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 function usageToday(){
@@ -1686,7 +1687,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
       } catch (err) {
         resultEl.innerHTML = `
           <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800">
-            <p class="font-bold">No matching manufacturer notice found</p>${link(T("Check NHTSA","Consultar NHTSA"),"https://www.nhtsa.gov/recalls")}
+            <p class="font-bold">Check the manufacturer notices directly</p>${link(T("Check NHTSA","Consultar NHTSA"),"https://www.nhtsa.gov/recalls")}
             <p class="text-[11px] mt-0.5">${escapeHtml(err.message)}</p>
           </div>
         `;

@@ -16,3 +16,14 @@ test('search is blocked before spending when the shared or provider allowance ru
   credits=25;await handler(req,res);assert.equal(res.code,200);assert.equal(spent,1);
  }finally{global.fetch=old}
 });
+test('bulletins match model years, not merely NHTSA upload dates',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const sandbox={module:{},URL};
+ vm.runInNewContext(fs.readFileSync('api/gemini.js','utf8'),sandbox);
+ const match=sandbox.documentFilter('bulletins',{year:'2024',make:'Ford',model:'F-250'}).match;
+ const url='https://static.nhtsa.gov/odi/tsbs/2024/EXAMPLE.pdf';
+ assert.equal(match({url,title:'2025 F-250',content:'2024 Ford F-250 mentioned'}),false);
+ assert.equal(match({url,title:url,content:'Ford F-250 2025'}),false);
+ assert.equal(match({url,title:'2024 F-250',content:'Ford'}),true);
+ assert.equal(match({url,title:'2023–2024 Ford F-250',content:''}),true);
+});
