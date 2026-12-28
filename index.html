@@ -84,7 +84,7 @@ header{background:#0f172a;padding-top:calc(12px + env(safe-area-inset-top,0px))!
 @media screen and (max-width:639px), screen and (display-mode:standalone) and (pointer:coarse){
   /* Keep the system status area and the header outside the scrolling content. */
   html,body{height:100%;min-height:0!important;overflow:hidden;
-    background:linear-gradient(to bottom,#0f172a 50%,var(--paper) 50%)!important}
+    background:#0f172a!important}
   #app-shell{height:100%;height:100dvh;min-height:0;margin-block:0;overflow:hidden;
     border-radius:0;border-top:env(safe-area-inset-top,0px) solid #0f172a}
   #app-shell>header{position:relative;flex:none;padding-top:12px!important;
@@ -93,7 +93,10 @@ header{background:#0f172a;padding-top:calc(12px + env(safe-area-inset-top,0px))!
   #app-shell>main{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
 }
 @media screen and (display-mode:standalone) and (pointer:coarse){
-  #app-shell{height:100%}
+  /* Some installed iPhones report a viewport one status bar shorter than the screen.
+     Limit the correction to that inset and never add it to an already full viewport. */
+  html{height:clamp(100%,var(--phone-height,100%),calc(100% + env(safe-area-inset-top,0px)))}
+  #app-shell{height:100%;--tab-bottom:clamp(16px,env(safe-area-inset-bottom,0px),22px)}
   /* Allow clearance on iOS versions that still overlay the status bar. */
   #app-shell>header{padding-top:calc(12px + clamp(0px,env(safe-area-inset-top,0px),20px))!important}
 }
@@ -4312,6 +4315,20 @@ Find Repair Shops Near Me|Buscar talleres cerca`.split('\n').map(s=>s.split('|')
  apply(document.body);
  new MutationObserver(items=>{for(const i of items)for(const n of i.addedNodes)apply(n)}).observe(document.body,{subtree:true,childList:true})
 }
+
+    function fitInstalledPhone() {
+      const style = document.documentElement.style;
+      if (navigator.standalone && matchMedia('(orientation: portrait)').matches &&
+          Math.abs(window.innerWidth - screen.width) <= 1 &&
+          screen.height - window.innerHeight <= 80) {
+        style.setProperty('--phone-height', screen.height + 'px');
+      } else {
+        style.removeProperty('--phone-height');
+      }
+    }
+    fitInstalledPhone();
+    window.addEventListener('resize', fitInstalledPhone);
+    window.addEventListener('pageshow', fitInstalledPhone);
 
     initializeCarSense();
     beginExtras();
