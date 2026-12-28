@@ -1,5 +1,12 @@
 // Keep these maps bounded. Each warm function instance has its own burst guard.
-// Hard shared limits belong to the free provider accounts and Tavily key.
+// Reserve a shared, persistent search slot before every provider call.
+
+async function reserveShared(){
+ const r=await fetch(cloudURL+'/rest/v1/rpc/reserve_carsense_lookup',{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(4000)});
+ if(!r.ok)return 0;
+ const slots=await r.json();
+ return Number.isInteger(slots)&&slots>0&&slots<=850?slots:0;
+}
 const budgets = new Map(), backoff = new Map();
   const automakers={ford:'ford.com',lincoln:'lincoln.com',chevrolet:'chevrolet.com',gmc:'gmc.com',
     toyota:'toyota.com',lexus:'lexus.com',honda:'honda.com',acura:'acura.com',nissan:'nissanusa.com',
@@ -131,8 +138,11 @@ module.exports = async function handler(req, res) {
     if(!key)return finish(503,{error:lang('Web search unavailable.','Búsqueda no disponible.')});
     if(data.prompt.length>300)return fail(400,'Please shorten your search.');
     if(!reserve(network,kind))return busy();
-    usage.search++;
     try{
+      const count=await reserveShared();
+      if(!count)return busy();
+      if(count>=680){usage.warning=true;if([680,800,850].includes(count))console.warn('CarSense search budget: '+count+' of 850 UTC monthly requests');}
+      usage.search++;
       const shop=task==='shops'?shopQuery(filterText(data.prompt)):null;
       const upstream=await fetch('https://api.tavily.com/search',{
         method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},

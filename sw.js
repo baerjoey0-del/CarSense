@@ -1,27 +1,27 @@
-const CACHE='carsense-shell-v2.1',cdn='https://cdn.tailwindcss.com/';
-self.addEventListener('install',e=>e.waitUntil((async()=>{
-  const cache=await caches.open(CACHE);
-  const page=await fetch('/',{cache:'reload'});
-  if(!page.ok||page.redirected||!(await page.clone().text()).includes('function beginExtras()'))throw Error('Unexpected page');
-  await cache.put('/',page);
-  await Promise.allSettled([cache.add('/manifest.json'),fetch(cdn,{mode:'no-cors',credentials:'omit'}).then(r=>cache.put(cdn,r))]);
-  await self.skipWaiting()
+const CACHE='carsense-shell-BUILD_ID';
+async function storePage(response){
+ if(!response.ok||response.redirected||!(await response.clone().text()).includes('function beginExtras()'))throw Error('Incomplete shell');
+ const cache=await caches.open(CACHE);await cache.put('/',response);
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ await storePage(await fetch('/',{cache:'reload'}));
+ await (await caches.open(CACHE)).add('/manifest.json');
+ await self.skipWaiting();
 })()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k.startsWith('carsense-shell-')&&k!==CACHE)await caches.delete(k);
-  await self.clients.claim()
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const name of await caches.keys())if(name.startsWith('carsense-shell-')&&name!==CACHE)await caches.delete(name);
+ await self.clients.claim();
 })()));
-self.addEventListener('fetch',e=>{
-  const r=e.request,u=new URL(r.url);
-  if(r.method!=='GET')return;
-  const root=u.origin===location.origin&&['/','/index.html'].includes(u.pathname)&&r.mode==='navigate';
-  if(!root&&r.url!==cdn&&r.url!==location.origin+'/manifest.json')return;
-  e.respondWith((async()=>{
-    const c=await caches.open(CACHE),key=root?'/':r.url;
-    try{
-      const res=await fetch(r);
-      if(root&&res.ok&&!res.redirected&&!u.search&&(await res.clone().text()).includes('function beginExtras()'))await c.put('/',res.clone()).catch(()=>{});
-      return res;
-    }catch{return (await c.match(key))||Response.error()}
-  })())
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==location.origin)return;
+ if(url.pathname==='/manifest.json'){event.respondWith(fetch(request).catch(()=>caches.match('/manifest.json')));return}
+ if(request.mode!=='navigate'||!['/','/index.html'].includes(url.pathname))return;
+ event.respondWith((async()=>{
+  try{
+   const network=await fetch(request,{signal:AbortSignal.timeout(5500)});
+   if(network.ok)return network;
+   return (await caches.match('/'))||network;
+  }catch{return (await caches.match('/'))||Response.error()}
+ })());
 });
