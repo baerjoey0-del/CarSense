@@ -1,6 +1,7 @@
 // Keep these maps bounded. Each warm function instance has its own burst guard.
 // Reserve a shared, persistent search slot before every provider call.
 
+const cloudURL='https://rwmeqkeshqrxgfmjwzqr.supabase.co',publicKey='sb_publishable_uYIGX_-8XSBaD5mvKWmO4A_H_AicrDM';
 async function reserveShared(){
  const r=await fetch(cloudURL+'/rest/v1/rpc/reserve_carsense_lookup',{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(4000)});
  if(!r.ok)return 0;
@@ -142,6 +143,13 @@ module.exports = async function handler(req, res) {
       const count=await reserveShared();
       if(!count)return busy();
       if(count>=680){usage.warning=true;if([680,800,850].includes(count))console.warn('CarSense search budget: '+count+' of 850 UTC monthly requests');}
+      // Leave headroom for concurrent calls and other consumers of the same plan.
+      const check=await fetch('https://api.tavily.com/usage',{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(4000)});
+      if(!check.ok)return busy();
+      const {account}=await check.json();
+      if(!Number.isFinite(account?.plan_usage)||!Number.isFinite(account.plan_limit)||
+        account.plan_usage>=account.plan_limit-20||account.paygo_usage>0)return busy();
+      if(account.plan_usage>=account.plan_limit*.8)usage.warning=true;
       usage.search++;
       const shop=task==='shops'?shopQuery(filterText(data.prompt)):null;
       const upstream=await fetch('https://api.tavily.com/search',{

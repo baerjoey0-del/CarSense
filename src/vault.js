@@ -153,7 +153,7 @@ async function collect(include){
 }
 async function replaceLocal(s,unlock=false){
  inspectBackup(s);
- if(!unlock&&!confirm('Replace local records with this backup? Save your current data first. Restored images merge with local receipts.'))return;
+ if(!unlock&&!confirm('Backup from '+new Date(s.time).toLocaleString()+' with '+(s.pictures?.length||0)+' images. Replace local records? Save current data first. Restored images merge with local receipts.'))return;
  stopAuto();
  const old=snapshot();
  if(unlock)localStorage.removeItem('carsense.locked');
@@ -217,7 +217,7 @@ function privacyPage(){
 }
 function phrase(check=false){
  const value=el('vault-pass')?.value||'';
- if(!value||check&&value.length<12)throw Error('Use a separate passphrase of 12 or more characters.');
+ if(!value||check&&value.trim().length<12)throw Error('Use a separate passphrase of 12 or more characters.');
  if(check&&value!==el('vault-confirm').value)throw Error('Repeat the same passphrase to protect a new copy.');
  return value;
 }
@@ -235,7 +235,7 @@ function backupPage(){
  <p role="status" id="file-result"></p>`)+
  panel(`<h3>${account?esc(account.email):'Optional cloud backup'}</h3>
  <small>${navigator.onLine?'Online':'Offline'} · ${last?'Last cloud save from here: '+esc(new Date(last).toLocaleString()):'No cloud save recorded here'}</small>
- ${account?`<div id="remote-date"></div><p>Back up all local records to this account. Each upload replaces the cloud copy, including its receipt selection. Restore replaces device records. Download a copy first.</p>
+ ${account?`<div id="remote-date"></div>${conflict?btn('Review before replacing cloud copy',"act('review')"):''}<p>Back up all local records to this account. Each upload replaces the cloud copy, including its receipt selection. Restore replaces device records. Download a copy first.</p>
  <div class="row">${btn('Back up now',"act('save')",'primary')}${btn('Restore',"act('restore')")}</div>
  <small>Auto sync is optional during this signed-in session. It uploads changes and asks before loading another device’s changes. Keep this page open until saving finishes.</small>
  ${btn(syncJob?'Stop auto sync':'Start auto sync',syncJob?"act('pause')":"act('auto')",'wide')}
@@ -253,7 +253,11 @@ function backupPage(){
  if(account)refreshRemote();
 }
 
-let client,account=null,rev,working=false,pendingFactor;
+let client,account=null,rev,working=false,pendingFactor,conflict=false;
+function flagConflict(){
+ stopAuto();conflict=true;
+ const warning=el('sync-alert');if(warning)warning.hidden=false;
+}
 function dbClient(){
  if(!client)client=CarAuth.createClient(cloudURL,publicKey,{auth:{persistSession:false,detectSessionInUrl:false,autoRefreshToken:true}});
  return client;
@@ -284,7 +288,7 @@ async function refreshRemote(){
   if(rev===undefined)rev=remote?.revision||null;
   if(el('remote-date'))el('remote-date').textContent=remote?'Cloud copy: '+new Date(remote.saved_at).toLocaleString():'No cloud copy';
   if(rev!==(remote?.revision||null)){
-   stopAuto();throw Error('Another device changed this backup. Download your local records, then restore or sign in again to review.')
+   flagConflict();throw Error('Another device changed this backup. Download your local records, then restore or sign in again to review.')
   }
  }catch(e){message(e.message)}
 }
@@ -292,10 +296,11 @@ function stopAuto(){if(syncJob){clearTimeout(syncJob.timer);clearInterval(syncJo
 function scheduleSync(){
  if(!syncJob)return;
  clearTimeout(syncJob.timer);
- syncJob.timer=setTimeout(()=>{if(!syncJob)return;if(working)return scheduleSync();act('push')},3000);
+ syncJob.timer=setTimeout(()=>{if(!syncJob||!navigator.onLine)return;if(working)return scheduleSync();act('push')},3000);
 }
 async function upload(secret,images,job){
  const owner=account.id,version=generation,expected=rev;
+ if(conflict)throw Error('Review the cloud changes before uploading.');
  if(expected===undefined)throw Error('Check the cloud copy before saving.');
  const payload=await collect(images);
  const box=await seal(payload,secret);
@@ -305,7 +310,7 @@ async function upload(secret,images,job){
  const row={owner,snapshot:box,revision:crypto.randomUUID(),saved_at:new Date().toISOString()};
  const db=dbClient().from('garage_backups');
  const rows=result(await (expected?db.update(row).eq('owner',owner).eq('revision',expected):db.insert(row)).select('revision'));
- if(!rows.length)throw Error('Cloud copy changed. Review it before replacing it.');
+ if(!rows.length){flagConflict();throw Error('Cloud copy changed. Review it before replacing it.')}
  rev=row.revision;putLocal('carsense.last',row.saved_at);
  message('Encrypted backup saved · '+(images?payload.pictures.length+' receipts':'records only'));
  if(el('remote-date'))el('remote-date').textContent='Cloud copy: '+new Date(row.saved_at).toLocaleString();
@@ -376,6 +381,12 @@ async function act(op,file){
    stopAuto();account=null;rev=undefined;
    try{await auth.signOut({scope:'local'})}finally{location.reload()}return
   }
+  if(op==='review'){
+   if(confirm('After comparing both copies, use this device as the source? The next upload will replace the latest cloud copy.')){
+    rev=undefined;conflict=false;el('sync-alert').hidden=true;await refreshRemote();
+   }
+   return
+  }
   if(op==='pause'){stopAuto();backupPage();return}
   if(op==='push'){if(syncJob)await upload(syncJob.secret,syncJob.images,syncJob);return}
   if(op==='restore'){
@@ -391,6 +402,7 @@ async function act(op,file){
   }
   if(op==='save'||op==='auto'){
    const secret=phrase(true);
+   if(conflict)throw Error('Review changes from another device first.');
    if(!confirm('Upload ALL records on this device including VINs '+(include?'and receipt images':'WITHOUT images')+' to '+account.email+'? This replaces any cloud copy.'+(op==='auto'?' Future edits upload during this session.':'')))return;
    stopAuto();
    const v=await upload(secret,include);
@@ -402,7 +414,7 @@ async function act(op,file){
   }
  }catch(e){
   frozen=false;
-  if(op==='push')stopAuto();
+  if(op==='push'){flagConflict();}
   message((op==='push'?'Auto sync paused. ':'')+(e.name==='OperationError'?'Check your passphrase or file.':e.message||'Could not complete this action.'),local);
  }finally{working=false}
 }
@@ -415,10 +427,12 @@ async function acceptLink(){
   if(hash.has('error_description'))throw Error('Link expired or invalid. Request another email.');
   result(await dbClient().auth.setSession({access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token')}));
   await finishLogin();
-  if(hash.get('type')==='recovery'&&account){el('new-password').focus();message('Choose a new account password under Account security.')}
+  if(hash.get('type')==='recovery'&&account){message('Choose a new account password under Account security.');el('new-password').focus()}
  }catch(e){message(e.message)}
 }
 window.addEventListener('storage',e=>{
  if(e.key==='carsense.locked'||e.key===null)location.reload();
- else if(storageNames.includes(e.key)){stopAuto();showToast('Data changed in another tab. Reload before editing.')}
+ else if(storageNames.includes(e.key)){stopAuto();frozen=true;el('tab-conflict').hidden=false}
 });
+
+window.addEventListener('online',()=>{if(syncJob)scheduleSync()});

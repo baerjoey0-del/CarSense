@@ -1052,6 +1052,8 @@ html.night{color-scheme:dark;--ink:#eef4ff;--mut:#b7c8da;--edge:#344761;--blue:#
       </div>
     </div>
 
+    <div role="alert" id="tab-conflict" hidden class="fixed z-[100] bg-white p-4 top-32 shadow-xl max-w-sm">Records changed in another tab. Reload before editing.<button class="btn" onclick="location.reload()">Reload</button></div>
+    <div role="alert" id="sync-alert" hidden class="cs fixed z-[90] bg-white p-4 shadow-xl top-32 max-w-sm">Auto sync paused. Save a local copy before reviewing cloud changes. <button class="btn" onclick="this.parentElement.hidden=true;go('backup')">Review backups</button></div>
     <div id="write-error" role="alert" hidden class="cs fixed inset-x-0 top-24 z-[100] mx-auto max-w-md p-3 bg-white border shadow-xl"><b>Not saved • Check browser storage</b><p>Keep this tab open, free space and retry. Backups include only saved records.</p><button class="btn" onclick="this.parentElement.hidden=true">Return to form</button><button class="btn" onclick="this.parentElement.hidden=true;closeVehicleModal();go('backup')">Back up saved records</button></div>
   </div>
 

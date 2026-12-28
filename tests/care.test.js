@@ -32,3 +32,24 @@ test('failed storage does not claim success and rolls back prior writes',()=>{
  assert.equal(ctx.writeRecords([['a','new'],['b','x']]),false);
  assert.equal(map.get('a'),'old');
 });
+
+test('stale revision stops auto sync before it can overwrite remote edits', async()=>{
+ ctx.setInterval=setInterval;ctx.clearInterval=clearInterval;ctx.clearTimeout=clearTimeout;
+ ctx.showToast=()=>{};
+ vm.runInContext(`account={id:'test'};rev='earlier';syncJob={};
+ client={from(){return {select(){return this},eq(){return this},maybeSingle(){return {data:{revision:'newer'}}}}}}`,ctx);
+ await ctx.refreshRemote();
+ assert.equal(vm.runInContext('syncJob===null&&conflict&&rev==="earlier"',ctx),true);
+ await assert.rejects(ctx.upload('test',false),/Review/);
+});
+test('encrypted payload includes only selected receipts and restores the original records', async()=>{
+ const db=new Map([['carsense.garage.v1',JSON.stringify({garage:[{id:'veh_123',make:'Test',model:'Example'}]})]]);
+ ctx.localStorage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};
+ ctx.picAction=async()=>[{id:'r',car:'veh_123',kind:'receipt',label:'Sample',data:'data:image/jpeg;base64,AA=='}];
+ const plain=await ctx.collect(false);assert.equal(plain.pictures,undefined);
+ const file=await ctx.collect(true);assert.equal(file.pictures.length,1);
+ const recovered=ctx.inspectBackup(await ctx.unseal(await ctx.seal(file,'test phrase only'),'test phrase only'));
+ assert.equal(recovered.values[0],plain.values[0]);
+ assert.equal(recovered.pictures[0].label,'Sample');
+ assert.throws(()=>ctx.inspectBackup({...plain,format:'wrong'}));
+});

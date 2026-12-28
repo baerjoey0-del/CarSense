@@ -142,6 +142,7 @@ function savingsPage(){
  panel(`<h3>${T('Today on this device','Hoy en este dispositivo')}</h3>
  <small>${T('Resets at midnight UTC. Counts attempts, including retries. Other users share the provider limits.','Se reinicia a medianoche UTC. Incluye reintentos. Los límites del proveedor se comparten.')}</small>
  <div class="row between"><b>${T("Web searches","Búsquedas")}</b><b>${u.search} / ${limits.search}</b></div><progress style="width:100%" value="${u.search}" max="${limits.search}"></progress>
+ <small>${T('Shared cap: 850 search reservations per UTC month. Searches pause early to leave room on the provider plan.','Tope compartido de 850 reservas al mes UTC. Las búsquedas se pausan antes de agotar el plan.')}</small>
  ${note(`<b>${u.local} ${T('built-in answers','respuestas locales')} · ${u.hits} ${T('reused','reutilizadas')}</b>${T('These used no online requests.','Sin solicitudes en línea.')}`)}
  ${Object.entries(u.features).map(([k,v])=>`<div class="row between"><b>${labels[k]||''}</b><small>Web ${v.search} · ${T('Free saves','Ahorro')} ${v.local+v.hits}</small></div>`).join('')}
 `)+
@@ -247,7 +248,11 @@ function builtIn(c){
  'How did you rule out intake leaks or restrictions?','¿Cómo descartaron fugas u obstrucciones en la admisión?');
   return extraCode(c);
 }
-
+function reportBanner(data,saved){
+ const risk=saved&&data.context?riskLevel(data.context,'',''):'unknown';
+ if(risk!=='unknown')return renderUrgencyBanner('stop',emergencyText(risk));
+ return renderUrgencyBanner(data.urgency,data.urgencySummary);
+}
 function explainCodes(codes){
  const clues=codes.map(c=>licensedEntry(state.vehicle,c)?.guide||builtIn(c)), unknown=clues.some(v=>!v);
 
@@ -973,7 +978,7 @@ function receiptOnly(pic){return pic.kind==='receipt'||/^(Receipt|Recibo)\s*·/i
       try {
         const level=requireSafety('code');if(!level)return;
         const requestedFor=scopeKey();const data = explainCodes(codes);if(requestedFor!==scopeKey())return;
-        if(level!=='unknown'){data.urgency='stop';data.urgencySummary=emergencyText(level);data.safeQuickChecks=[]}
+        if(level!=='unknown'){data.urgency='stop';data.urgencySummary=emergencyText(level);data.safeQuickChecks=[T('Skip DIY checks and get help first.','Evita las pruebas y pide ayuda primero.')]}
         data.codes = codes;
         state.lastCodeResult = data;
         resultEl.innerHTML = buildCodeResultHTML(data, false);
@@ -993,7 +998,7 @@ function receiptOnly(pic){return pic.kind==='receipt'||/^(Receipt|Recibo)\s*·/i
       const codeList = data.codes || [];
       const primaryCode = codeList[0] || "OBD-II";
       return `
-        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}${isSavedView?(!data.local?note(T("Earlier saved report. Verify it with the manufacturer.","Informe anterior. Verifica con el fabricante.")):""):sourceBox()}${adviceBox(data,isSavedView)}${monitorReferences(codeList)}
+        ${reportBanner(data,isSavedView)}${isSavedView?(!data.local?note(T("Earlier saved report. Verify it with the manufacturer.","Informe anterior. Verifica con el fabricante.")):""):sourceBox()}${adviceBox(data,isSavedView)}${monitorReferences(codeList)}
 
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
@@ -1010,7 +1015,7 @@ function receiptOnly(pic){return pic.kind==='receipt'||/^(Receipt|Recibo)\s*·/i
             ` : ""}
           </div>
 
-          <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(data.plainEnglish || "")}</p>
+          <h4 class="text-xs font-bold">What this could mean</h4><p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(data.plainEnglish || "")}</p>
 
           ${data.combinedRootCause && codeList.length > 1 ? `
             <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
@@ -1044,7 +1049,7 @@ function receiptOnly(pic){return pic.kind==='receipt'||/^(Receipt|Recibo)\s*·/i
           </div>
 
           <div class="space-y-1.5">
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">What to observe while parked</h4>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">What can I safely check?</h4>
             <ul class="space-y-1.5">
               ${(data.safeQuickChecks || []).map(c => `
                 <li class="flex items-start gap-2 text-xs text-slate-700">
@@ -1279,7 +1284,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
     function buildSymptomResultHTML(data, isSavedView = false) {
       const scriptId = isSavedView ? "saved-advisor-script" : "live-advisor-script";
       return `
-        ${renderUrgencyBanner(data.urgency, data.urgencySummary)}${isSavedView?(!data.local?note(T("Earlier saved report. Verify it with the manufacturer.","Informe anterior. Verifica con el fabricante.")):""):sourceBox()}${adviceBox(data,isSavedView)}
+        ${reportBanner(data,isSavedView)}${isSavedView?(!data.local?note(T("Earlier saved report. Verify it with the manufacturer.","Informe anterior. Verifica con el fabricante.")):""):sourceBox()}${adviceBox(data,isSavedView)}
 
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
@@ -1316,7 +1321,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
 
         <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Service Advisor Script</h4>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">What to tell the mechanic</h4>
             <button type="button" onclick="copyTextById('${scriptId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">
               Copy
             </button>
@@ -1329,7 +1334,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
           ` : ""}
         </div>
 
-        ${!isSavedView ? `
+        ${!isSavedView && data.urgency!=="stop" ? `
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
             <label for="symptom-followup-input" class="block text-xs font-bold text-slate-700">Want to narrow this down?</label>
             <div class="flex gap-2">
@@ -1990,6 +1995,7 @@ ${followUpText ? `Additional follow-up detail from driver: ${followUpText}` : ""
         return;
       }
 
+      if(!Number.isSafeInteger(intervalMiles)||!Number.isSafeInteger(intervalMonths)||intervalMonths<0||intervalMonths>120||intervalMiles<0||intervalMiles>200000)return showToast('Check the service intervals');
       if (!Array.isArray(state.maintLogs[key])) {
         state.maintLogs[key] = [];
       }
@@ -2517,7 +2523,7 @@ function renderHome(){
  ${btn(T('My garage · Costs & receipts','Mi garaje · Gastos y recibos')+' →',"go('garage')","wide")}
  ${btn(T('Experience, tools & parts list','Experiencia, herramientas y piezas')+' →',"go('kit')","wide")}
  ${btn(T('Car lingo explained','Diccionario del auto')+' →',"go('terms')","wide")}
- ${btn(T('Account, backup & family sharing','Cuenta, copias y familia')+' →',"go('backup')","wide")}${btn(T('Usage & offline tools','Uso y herramientas locales'),"go('usage')","wide")}${btn(T('Privacy & data','Privacidad y datos'),"go('privacy')",'wide')}<small id="offline-state"></small>`);
+ ${btn(T('Account, backup & family sharing','Cuenta, copias y familia')+' →',"go('backup')","wide")}${btn(T('Usage & offline tools','Uso y herramientas locales'),"go('usage')","wide")}${btn(T('Privacy & data','Privacidad y datos'),"go('privacy')",'wide')}<small id="offline-state" role="status"></small>`);
  el('tab-home').querySelector('.theme').ariaLabel=T('Toggle dark mode','Cambiar modo oscuro');
  offlineStatus();
 }
@@ -2542,7 +2548,7 @@ function beginExtras(){
  el('light-tools').innerHTML=btn(T('Read a dashboard message','Leer mensaje del tablero'),"openMedia(1)")+' '+btn(T('Roadside help','Auxilio'),"go('help')");
  el('saved-tools').innerHTML=btn(T('Backups & family','Copias y familia'),"go('backup')")+' '+btn(T('Expenses & receipts','Gastos y recibos'),"go('garage')")+note(T('Shop sheets only use reports for the active vehicle. Clear the selection to find older unassigned reports.','La hoja incluye solo el vehículo activo. Quita la selección para ver informes sin asignar.'));
  renderDue();localize();
- if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+ if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{if(el('offline-state'))el('offline-state').textContent=T('Offline copy unavailable. Keep an internet connection.','Sin copia local. Mantén la conexión.')});
 }
 function renderDue(){
  const box=el('service-tools');if(!box)return;
@@ -2586,6 +2592,7 @@ function renderInterview(){
 }
 function adviceBox(d,saved){
  let high=d.urgency==='stop';
+ if(saved&&d.context&&riskLevel(d.context,'','')!=='unknown')high=true;
  const causes=d.local&&d.summaryTitle?[]:d.commonCauses||d.likelyCauses?.map(x=>x.cause)||[];
  const key=encodeURIComponent(JSON.stringify([d.codes,d.title,d.summaryTitle,d.context,causes])).slice(0,900);
  const checklist=causes.map((c,i)=>{let k=key+i;return `<label>${esc(c)}<select data-check="${esc(k)}" onchange="saveCheck(this)">${[T('Possible','Posible'),T('Needs testing','Requiere prueba'),T('Confirmed by technician','Confirmado por técnico'),T('Ruled out by technician','Descartado por técnico')].map((v,j)=>`<option value="${j}" ${Number(records().checks[k]||0)===j?'selected':''}>${v}</option>`).join('')}</select></label>`}).join('');
@@ -2625,7 +2632,7 @@ function manualLink(topic=''){
 function openManual(){switchTab('service');switchServiceSubTab('specs');fetchMaintenanceSpecs()}
 function sourceBox(topic=''){
  const doc=manualFor(state.vehicle,topic);
- return '<div class="cs">'+panel('<b>'+T('General automotive guidance','Orientación general')+'</b><small>'+(doc?T('Manufacturer manual linked. Verify your engine and equipment.','Manual del fabricante disponible. Verifica motor y equipo.'):T('Vehicle-specific information unavailable.','Información específica no disponible.'))+'</small>'+manualLink(topic))+'</div>';
+ return '<div class="cs">'+panel('<b>'+T('General automotive guidance','Orientación general')+'</b><small>'+(doc?T('Manufacturer manual linked. This is a general explanation. Verify your engine and equipment.','Manual del fabricante disponible. Verifica motor y equipo.'):T('Vehicle-specific information unavailable.','Información específica no disponible.'))+'</small>'+manualLink(topic))+'</div>';
 }
 async function findLiterature(v=state.vehicle,topic=''){
  if(!v?.make||!v?.model||!v?.year)throw Error(T('Choose a year, make and model first.','Elige primero año, marca y modelo.'));
@@ -2739,7 +2746,7 @@ function completeJob(i){
  if(!name||!el('done-safe').checked)return showToast(T('Add a task and finish the checklist.','Completa la lista y escribe la tarea.'));
  const v=state.vehicle;const entry={id:'mlog_'+Date.now(),service:name,mileage:Number(v.mileage)||0,date:today(),notes,intervalMiles:0,intervalMonths:0,asNeededNote:T('See vehicle manual','Consulta el manual')};
  if(!v.mileage){let miles=prompt(T('Current odometer in miles','Millas actuales'));if(!miles?.trim()||!/^\d{1,7}$/.test(miles.trim()))return;entry.mileage=Number(miles)}
- (state.maintLogs[key]??=[]).unshift(entry);if(!saveMaintenanceData()){state.maintLogs[key].shift();return}if(i>=0)delete records().jobs[i];persist();
+ (state.maintLogs[key]??=[]).unshift(entry);if(!saveMaintenanceData()){state.maintLogs[key].shift();return}if(i>=0)delete records().jobs[i];persist();renderMaintenanceLogTab();
  const follow=out.selectedIndex!==1;el('symptom-notes').value+='\n'+name+' · '+notes;
  mount(pageTitle(T('Added to the log','Guardado'))+note(follow?T('Get a professional inspection. Your attempt is in the symptom notes.','Pide una inspección. Agregamos tus intentos a las notas.'):T('Watch for recurring symptoms or warning lights. Save the receipt and set a follow-up.','Vigila nuevos síntomas o avisos. Guarda el recibo y programa un seguimiento.'))+btn(T('Continue with symptoms','Revisar síntomas'),"switchTab('symptom')")+btn(T('Set reminder','Programar aviso'),"go('garage')")+btn(T('Shop help','Buscar taller'),'openShopFinderModal()'))
 }
